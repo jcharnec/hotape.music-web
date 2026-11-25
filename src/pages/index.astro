@@ -1,0 +1,592 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout>
+  <!-- Sticky Header (56px) -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a href="#hero" class="brand t-mono-strong">HOTAPE</a>
+
+      <div class="timecode t-mono" aria-live="off">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span id="tc-track">A1</span>
+        <span aria-hidden="true">·</span>
+        <span id="tc-clock">00:00:00</span>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary">
+        <a href="#listen" class="nav-link t-mono">Listen</a>
+        <a href="#dates" class="nav-link t-mono">Dates</a>
+        <a href="#profile" class="nav-link t-mono">Profile</a>
+        <a href="#press-kit" class="nav-link t-mono">Press kit</a>
+        <a href="#booking" class="btn-booking t-mono-strong">Booking</a>
+        <span class="lang-switch t-mono" aria-label="Language">EN / ES</span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- A1 HERO (100svh) — Fase 1 Art Direction Prototype -->
+    <section id="hero" class="hero" aria-label="Hotape Hero">
+      <div id="hero-shader-stage" class="hero-stage">
+        <div class="hero-static-grain" aria-hidden="true"></div>
+      </div>
+
+      <div class="hero-overlay">
+        <div class="hero-top">
+          <p class="hero-descriptor t-mono">RAW / HYPNOTIC TECHNO — BARCELONA</p>
+
+          <!-- Fase 1 Art Direction Lab Controls -->
+          <div class="lab-controls" role="region" aria-label="Art direction test controls">
+            <span class="t-mono lab-badge" id="render-mode-badge">OGL</span>
+            <div class="lab-group" role="group" aria-label="Test photo">
+              <button type="button" class="lab-btn t-mono is-active" data-preset="mixer">01 MIXER</button>
+              <button type="button" class="lab-btn t-mono" data-preset="booth">02 BOOTH</button>
+              <button type="button" class="lab-btn t-mono" data-preset="shadows">03 SHADOWS</button>
+            </div>
+            <button type="button" class="lab-btn t-mono" id="motion-toggle-btn" aria-pressed="false">
+              MOTION: ON
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-meta-row">
+            <button type="button" class="hero-play t-mono" id="hero-play-btn" aria-pressed="false">
+              <span class="play-icon" aria-hidden="true">▶</span>
+              <span>LAST MIX — TAPE 014 (132 BPM TEST) — 62:14</span>
+            </button>
+            <p class="hero-next-date t-mono">
+              NEXT DATE <span class="text-primary">14.12</span> — BARCELONA — [CLUB]
+            </p>
+          </div>
+
+          <h1 class="hero-title t-hero" id="hero-title">HOTAPE</h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fase 1 Verification Anchor Strip -->
+    <section class="phase1-notes">
+      <div class="phase1-grid">
+        <div class="note-block">
+          <p class="t-mono note-label">FASE 1 — ART DIRECTION PROTOTYPE</p>
+          <p class="note-copy">
+            Archivo variable (<code>wdth 62</code>, weight 900) over crushed monochrome shader at 132 BPM
+            (1 beat = 0.455 s, 1/16 = 0.114 s). Click <strong>LAST MIX</strong> to test live Web Audio kick compression
+            (<code>wdth 62 → 58</code>).
+          </p>
+        </div>
+        <div class="note-block">
+          <p class="t-mono note-label">ACCESSIBILITY &amp; FALLBACK</p>
+          <p class="note-copy">
+            Toggle <strong>MOTION: ON/OFF</strong> or enable <code>prefers-reduced-motion</code> to verify the
+            static monochrome + CSS grain fallback.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Action Bar (390px UX priority) -->
+  <div class="mobile-bar" role="region" aria-label="Quick actions">
+    <button type="button" class="mobile-bar-play t-mono-strong" id="mobile-play-btn">
+      ▶ PLAY
+    </button>
+    <a href="#booking" class="mobile-bar-booking t-mono-strong">
+      BOOKING
+    </a>
+  </div>
+</BaseLayout>
+
+<script>
+  import { mountTapeShader } from '../lib/tape-shader';
+  import { BPM, BEAT, isReducedMotion } from '../lib/tempo';
+  import type { PhotoPreset } from '../lib/placeholder-photo';
+
+  const stage = document.getElementById('hero-shader-stage');
+  const heroTitle = document.getElementById('hero-title');
+  const badge = document.getElementById('render-mode-badge');
+  const motionBtn = document.getElementById('motion-toggle-btn');
+  const playBtn = document.getElementById('hero-play-btn');
+  const mobilePlayBtn = document.getElementById('mobile-play-btn');
+  const tcClock = document.getElementById('tc-clock');
+  const presetBtns = document.querySelectorAll<HTMLButtonElement>('[data-preset]');
+
+  let shader: ReturnType<typeof mountTapeShader> | null = null;
+  let audioCtx: AudioContext | null = null;
+  let audioInterval: number | null = null;
+  let isPlaying = false;
+  let clockInterval: number | null = null;
+  let elapsedBeats = 0;
+
+  if (stage) {
+    const startShader = () => {
+      shader = mountTapeShader({
+        container: stage,
+        preset: 'mixer',
+        onModeChange(mode) {
+          if (badge) {
+            badge.textContent = mode === 'webgl' ? 'OGL WEBGL' : 'CSS FALLBACK';
+          }
+        },
+      });
+    };
+
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(startShader, { timeout: 300 });
+    } else {
+      setTimeout(startShader, 0);
+    }
+  }
+
+  // Preset switcher (3 monochrome test photos)
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.preset as PhotoPreset | undefined;
+      if (!preset) return;
+      presetBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      shader?.setPreset(preset);
+    });
+  });
+
+  // Trigger kick compression on hero title (wdth 62 -> 58) & shader bass
+  function triggerKick(bassLevel = 0.85) {
+    if (isReducedMotion()) return;
+    shader?.setAudioBass(bassLevel);
+    if (heroTitle) {
+      heroTitle.style.setProperty('--hero-wdth', '58');
+      window.setTimeout(() => {
+        heroTitle.style.setProperty('--hero-wdth', '62');
+      }, 114); // 1/16 note at 132 BPM
+    }
+  }
+
+  // Synthesize a subtle 132 BPM sub-kick test loop via Web Audio API + AnalyserNode
+  function startTestAudio() {
+    const AudioContextCtor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextCtor) return;
+    if (!audioCtx) {
+      audioCtx = new AudioContextCtor();
+    }
+    if (audioCtx.state === 'suspended') {
+      void audioCtx.resume();
+    }
+
+    const playKick = () => {
+      if (!audioCtx || !isPlaying) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(115, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+
+      triggerKick(1.0);
+    };
+
+    playKick();
+    audioInterval = window.setInterval(playKick, BEAT * 1000);
+  }
+
+  function stopTestAudio() {
+    if (audioInterval !== null) {
+      clearInterval(audioInterval);
+      audioInterval = null;
+    }
+  }
+
+  function updatePlayUI() {
+    if (playBtn) {
+      playBtn.setAttribute('aria-pressed', String(isPlaying));
+      playBtn.classList.toggle('is-playing', isPlaying);
+      const icon = playBtn.querySelector('.play-icon');
+      if (icon) icon.textContent = isPlaying ? '■' : '▶';
+    }
+    if (mobilePlayBtn) {
+      mobilePlayBtn.textContent = isPlaying ? '■ STOP' : '▶ PLAY';
+    }
+  }
+
+  function togglePlay() {
+    isPlaying = !isPlaying;
+    updatePlayUI();
+    if (isPlaying) {
+      startTestAudio();
+    } else {
+      stopTestAudio();
+    }
+  }
+
+  playBtn?.addEventListener('click', togglePlay);
+  mobilePlayBtn?.addEventListener('click', togglePlay);
+
+  // Ambient 132 BPM timecode & subtle clock kick when not playing audio
+  function startClock() {
+    if (clockInterval !== null) clearInterval(clockInterval);
+    clockInterval = window.setInterval(() => {
+      if (isReducedMotion()) return;
+      elapsedBeats += 1;
+      if (!isPlaying) {
+        triggerKick(0.35);
+      }
+      if (tcClock) {
+        const totalSec = Math.floor(elapsedBeats * BEAT);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        const frames = String((elapsedBeats % 4) * 6).padStart(2, '0');
+        tcClock.textContent = `${mins}:${secs}:${frames}`;
+      }
+    }, (60 / BPM) * 1000);
+  }
+  startClock();
+
+  // Reduced motion toggle for live testing
+  function syncMotionButton() {
+    if (!motionBtn) return;
+    const reduced = isReducedMotion();
+    motionBtn.setAttribute('aria-pressed', String(reduced));
+    motionBtn.textContent = reduced ? 'MOTION: OFF' : 'MOTION: ON';
+  }
+
+  motionBtn?.addEventListener('click', () => {
+    const nextReduced = !isReducedMotion();
+    document.documentElement.dataset.reducedMotion = String(nextReduced);
+    syncMotionButton();
+    shader?.syncReducedMotion();
+  });
+
+  syncMotionButton();
+</script>
+
+<style>
+  /* Sticky Header — 56px */
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    z-index: 50;
+    background: rgba(10, 10, 10, 0.82);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .header-inner {
+    height: 100%;
+    padding: 0 var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+
+  .brand {
+    color: var(--c-text);
+  }
+
+  .timecode {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--c-text-2);
+  }
+
+  .rec-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c-accent);
+  }
+
+  .header-nav {
+    display: none;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .nav-link {
+    color: var(--c-text-2);
+    transition: color var(--t16) ease-out;
+  }
+
+  .nav-link:hover {
+    color: var(--c-text);
+  }
+
+  .btn-booking {
+    background: var(--c-accent);
+    color: var(--c-bg);
+    padding: 8px 14px;
+    transition: opacity var(--t16) ease-out;
+  }
+
+  .btn-booking:hover {
+    opacity: 0.9;
+  }
+
+  .lang-switch {
+    color: var(--c-text-2);
+  }
+
+  @media (min-width: 900px) {
+    .header-nav {
+      display: flex;
+    }
+  }
+
+  /* A1 Hero — 100svh */
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 580px;
+    width: 100%;
+    overflow: hidden;
+    background: var(--c-bg);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .hero-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  :global(.hero-gl-canvas),
+  :global(.hero-fallback-canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Static CSS grain for fallback mode (6-8% opacity) */
+  .hero-static-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: radial-gradient(rgba(232, 230, 225, 0.9) 0.5px, transparent 0.5px);
+    background-size: 3px 3px;
+    mix-blend-mode: overlay;
+  }
+
+  .hero-overlay {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    padding: calc(56px + var(--s-3)) var(--gutter) var(--s-3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+
+  .hero-descriptor {
+    margin: 0;
+    color: var(--c-text);
+  }
+
+  /* Fase 1 Lab Controls */
+  .lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 10, 10, 0.78);
+    border: 1px solid var(--c-line);
+    padding: 6px;
+  }
+
+  .lab-badge {
+    color: var(--c-accent);
+    padding: 0 6px;
+  }
+
+  .lab-group {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .lab-btn {
+    appearance: none;
+    background: var(--c-surface);
+    color: var(--c-text-2);
+    border: 1px solid var(--c-border);
+    padding: 5px 8px;
+    cursor: pointer;
+    transition: background var(--t16) ease-out, color var(--t16) ease-out;
+  }
+
+  .lab-btn:hover,
+  .lab-btn.is-active,
+  .lab-btn[aria-pressed='true'] {
+    background: var(--c-text);
+    color: var(--c-bg);
+  }
+
+  .hero-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding-bottom: 56px; /* room for mobile bottom bar */
+  }
+
+  @media (min-width: 768px) {
+    .hero-bottom {
+      padding-bottom: 0;
+    }
+  }
+
+  .hero-meta-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+
+  @media (min-width: 768px) {
+    .hero-meta-row {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .hero-play {
+    appearance: none;
+    background: rgba(20, 20, 20, 0.75);
+    border: 1px solid var(--c-line);
+    color: var(--c-text);
+    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    align-self: flex-start;
+    transition: border-color var(--t16) ease-out, background var(--t16) ease-out;
+  }
+
+  .hero-play:hover,
+  .hero-play.is-playing {
+    border-color: var(--c-accent);
+  }
+
+  .hero-play.is-playing .play-icon {
+    color: var(--c-accent);
+  }
+
+  .hero-next-date {
+    margin: 0;
+    color: var(--c-text-2);
+  }
+
+  .text-primary {
+    color: var(--c-text);
+  }
+
+  .hero-title {
+    margin: 0;
+    color: var(--c-text);
+    width: 100%;
+    transition: font-variation-settings var(--t16) cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Fase 1 Notes Strip */
+  .phase1-notes {
+    padding: var(--s-6) var(--gutter) calc(var(--s-10) + 56px);
+    background: var(--c-bg);
+  }
+
+  @media (min-width: 768px) {
+    .phase1-notes {
+      padding: var(--s-6) var(--gutter) var(--s-10);
+    }
+  }
+
+  .phase1-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+  }
+
+  @media (min-width: 768px) {
+    .phase1-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .note-label {
+    margin: 0 0 var(--s-1);
+    color: var(--c-text-2);
+  }
+
+  .note-copy {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--c-text);
+  }
+
+  .note-copy code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--c-text-2);
+  }
+
+  /* Mobile Fixed Bottom Bar (< 768px) */
+  .mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 56px;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--c-line);
+    background: var(--c-bg);
+  }
+
+  .mobile-bar-play,
+  .mobile-bar-booking {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .mobile-bar-play {
+    background: var(--c-surface);
+    color: var(--c-text);
+    border-right: 1px solid var(--c-line);
+  }
+
+  .mobile-bar-booking {
+    background: var(--c-accent);
+    color: var(--c-bg);
+  }
+
+  @media (min-width: 768px) {
+    .mobile-bar {
+      display: none;
+    }
+  }
+</style>
