@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+.vercel/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+._*
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
