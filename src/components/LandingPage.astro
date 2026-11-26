@@ -88,7 +88,7 @@ const featuredMix = siteData.mixes[0];
 
 <script>
   import { mountTapeShader } from '../lib/tape-shader';
-  import { BEAT, isReducedMotion } from '../lib/tempo';
+  import { isReducedMotion } from '../lib/tempo';
 
   const i18n = (window as Window & { __HOTAPE_I18N__?: Record<string, string> }).__HOTAPE_I18N__ ?? {
     motionLabel: 'Motion',
@@ -103,7 +103,6 @@ const featuredMix = siteData.mixes[0];
   };
 
   const stage = document.getElementById('hero-shader-stage');
-  const heroTitle = document.getElementById('hero-title');
   const motionBtn = document.getElementById('motion-toggle-btn');
   const playBtn = document.getElementById('hero-play-btn');
   const mobilePlayBtn = document.getElementById('mobile-play-btn');
@@ -124,7 +123,6 @@ const featuredMix = siteData.mixes[0];
   const embedHost = document.getElementById('embed-facade-host');
 
   let shader: ReturnType<typeof mountTapeShader> | null = null;
-  let pulseInterval: number | null = null;
   let isPlaying = false;
   let activeTrackIndex = 0;
   let activeTrackTitle = i18n.defaultMixTitle;
@@ -141,34 +139,6 @@ const featuredMix = siteData.mixes[0];
       window.requestIdleCallback(startShader, { timeout: 300 });
     } else {
       setTimeout(startShader, 0);
-    }
-  }
-
-  function triggerKick(bassLevel = 0.55) {
-    if (isReducedMotion()) return;
-    shader?.setAudioBass(bassLevel);
-    if (heroTitle) {
-      heroTitle.style.setProperty('--hero-wdth', '62');
-      heroTitle.classList.add('is-kick');
-      window.setTimeout(() => {
-        heroTitle.style.setProperty('--hero-wdth', '64');
-        heroTitle.classList.remove('is-kick');
-      }, 114);
-    }
-  }
-
-  function startVisualPulse() {
-    if (pulseInterval !== null) return;
-    triggerKick(0.55);
-    pulseInterval = window.setInterval(() => {
-      if (isPlaying) triggerKick(0.55);
-    }, BEAT * 1000);
-  }
-
-  function stopVisualPulse() {
-    if (pulseInterval !== null) {
-      clearInterval(pulseInterval);
-      pulseInterval = null;
     }
   }
 
@@ -215,17 +185,14 @@ const featuredMix = siteData.mixes[0];
       scWidget = SC.Widget(iframe);
       scWidget.bind(SC.Widget.Events.PLAY, () => {
         isPlaying = true;
-        startVisualPulse();
         updatePlayUI();
       });
       scWidget.bind(SC.Widget.Events.PAUSE, () => {
         isPlaying = false;
-        stopVisualPulse();
         updatePlayUI();
       });
       scWidget.bind(SC.Widget.Events.FINISH, () => {
         isPlaying = false;
-        stopVisualPulse();
         updatePlayUI();
       });
       scWidget.bind(SC.Widget.Events.PLAY_PROGRESS, (ev: { currentPosition?: number; relativePosition?: number }) => {
@@ -293,10 +260,8 @@ const featuredMix = siteData.mixes[0];
     isPlaying = !isPlaying;
     updatePlayUI();
     if (isPlaying) {
-      startVisualPulse();
       void playSoundCloudEmbed(activeEmbedUrl);
     } else {
-      stopVisualPulse();
       scWidget?.pause?.();
     }
   }
@@ -306,7 +271,6 @@ const featuredMix = siteData.mixes[0];
   miniToggleBtn?.addEventListener('click', () => togglePlay(activeTrackIndex, activeTrackTitle, activeEmbedUrl));
   miniCloseBtn?.addEventListener('click', () => {
     isPlaying = false;
-    stopVisualPulse();
     scWidget?.pause?.();
     updatePlayUI();
     if (miniPlayer) miniPlayer.hidden = true;

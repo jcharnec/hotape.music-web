@@ -162,18 +162,10 @@ const t = getTranslations(locale);
   }
 
   .hero-title {
-    --hero-wdth: 64;
+    --hero-wdth: 62;
     margin: 0;
     color: var(--c-text);
     width: 100%;
     pointer-events: none;
-    transform-origin: left bottom;
-    transition:
-      font-variation-settings var(--t16) cubic-bezier(0.16, 1, 0.3, 1),
-      transform var(--t16) cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .hero-title.is-kick {
-    transform: scaleX(0.992);
   }
 </style>
