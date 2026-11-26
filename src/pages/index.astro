@@ -166,16 +166,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
   }
 
-  // Synthesize a subtle 132 BPM sub-kick test loop via Web Audio API + AnalyserNode
-  function startTestAudio() {
+  // Synthesize a subtle 132 BPM kick test loop via Web Audio API
+  async function startTestAudio() {
     const AudioContextCtor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextCtor) return;
     if (!audioCtx) {
       audioCtx = new AudioContextCtor();
     }
     if (audioCtx.state === 'suspended') {
-      void audioCtx.resume();
+      await audioCtx.resume();
     }
+    if (!isPlaying) return;
 
     const playKick = () => {
       if (!audioCtx || !isPlaying) return;
@@ -183,10 +184,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(115, now);
-      osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.08);
 
-      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.setValueAtTime(0.65, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
 
       osc.connect(gain);
