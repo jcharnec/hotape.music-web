@@ -21,7 +21,7 @@ const secondary = videos.filter((v) => v.id !== featured?.id);
 
   {featured && (
     <div class="video-featured">
-      <div class="video-frame">
+      <div class="video-frame" data-youtube-facade={featured.youtubeId} data-video-title={featured.title}>
         <div class="video-poster" aria-hidden="true"></div>
         <div class="video-overlay">
           <span class="t-mono video-badge">{t.video.featuredLabel}</span>
@@ -30,14 +30,13 @@ const secondary = videos.filter((v) => v.id !== featured?.id);
               <h3 class="t-h3">{featured.title}</h3>
               <p class="t-mono video-sub">{featured.venue} · {featured.year} · {featured.duration}</p>
             </div>
-            <a
-              href={`https://www.youtube.com/watch?v=${featured.youtubeId}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               class="video-cta t-mono-strong"
+              data-youtube-trigger
             >
               ▶ {t.video.watchFull}
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -47,18 +46,19 @@ const secondary = videos.filter((v) => v.id !== featured?.id);
   {secondary.length > 0 && (
     <div class="video-secondary">
       {secondary.map((vid) => (
-        <a
-          href={`https://www.youtube.com/watch?v=${vid.youtubeId}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="video-thumb"
-        >
-          <div class="thumb-box" aria-hidden="true">
+        <div class="video-thumb">
+          <button
+            type="button"
+            class="thumb-box"
+            data-youtube-facade={vid.youtubeId}
+            data-video-title={vid.title}
+            data-youtube-trigger
+          >
             <span class="t-mono">▶ {vid.duration}</span>
-          </div>
+          </button>
           <p class="thumb-title t-mono-strong">{vid.title}</p>
           <p class="thumb-meta t-mono">{vid.venue} · {vid.year}</p>
-        </a>
+        </div>
       ))}
     </div>
   )}
@@ -119,10 +119,13 @@ const secondary = videos.filter((v) => v.id !== featured?.id);
   }
 
   .video-cta {
+    appearance: none;
     align-self: flex-start;
     background: var(--c-bg);
     border: 1px solid var(--c-line);
+    color: var(--c-text);
     padding: 10px 16px;
+    cursor: pointer;
     transition: border-color var(--t16) ease-out, color var(--t16) ease-out;
   }
 
@@ -150,6 +153,8 @@ const secondary = videos.filter((v) => v.id !== featured?.id);
   }
 
   .thumb-box {
+    appearance: none;
+    width: 100%;
     aspect-ratio: 16 / 9;
     border: 1px solid var(--c-border);
     background: linear-gradient(145deg, #161616 0%, #090909 100%);
@@ -157,10 +162,12 @@ const secondary = videos.filter((v) => v.id !== featured?.id);
     align-items: flex-end;
     padding: var(--s-2);
     color: var(--c-text-2);
+    cursor: pointer;
+    overflow: hidden;
     transition: border-color var(--t16) ease-out;
   }
 
-  .video-thumb:hover .thumb-box {
+  .thumb-box:hover {
     border-color: var(--c-accent);
     color: var(--c-text);
   }
@@ -172,5 +179,12 @@ const secondary = videos.filter((v) => v.id !== featured?.id);
 
   .thumb-meta {
     color: var(--c-text-2);
+  }
+
+  :global(.yt-embed-iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
   }
 </style>

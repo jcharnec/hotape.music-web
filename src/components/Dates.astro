@@ -110,9 +110,14 @@ const years = Array.from(archiveByYear.keys()).sort((a, b) => b.localeCompare(a)
 
   <!-- Collapsible Archive by Year -->
   <div class="archive-block">
-    <p class="archive-header t-mono">
-      {t.dates.archiveLabel} — +{archiveBaseCount} {t.dates.archiveCountSuffix}
-    </p>
+    <div class="archive-top-row">
+      <p class="archive-header t-mono">
+        {t.dates.archiveLabel} — +{archiveBaseCount} {t.dates.archiveCountSuffix}
+      </p>
+      <a href="/events.ics" class="ics-link t-mono" download="hotape-dates.ics">
+        Calendar .ics ↓
+      </a>
+    </div>
     <div class="archive-years">
       {years.map((year) => {
         const list = archiveByYear.get(year) ?? [];
@@ -269,9 +274,27 @@ const years = Array.from(archiveByYear.keys()).sort((a, b) => b.localeCompare(a)
     margin-top: var(--s-6);
   }
 
+  .archive-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-2);
+    margin-bottom: var(--s-2);
+  }
+
   .archive-header {
-    margin: 0 0 var(--s-2);
+    margin: 0;
     color: var(--c-text-2);
+  }
+
+  .ics-link {
+    color: var(--c-text-2);
+    transition: color var(--t16) ease-out;
+  }
+
+  .ics-link:hover {
+    color: var(--c-accent);
   }
 
   .archive-years {
