@@ -38,6 +38,7 @@ function buildWaveformBars(seed: number, count = 48): number[] {
             class="track-play t-mono"
             data-mix-title={mix.title}
             data-mix-duration={mix.duration}
+            data-mix-embed={mix.embedUrl}
             aria-label={`${t.listen.play} ${mix.title}`}
           >
             <span class="track-play-glyph" aria-hidden="true">▶</span>

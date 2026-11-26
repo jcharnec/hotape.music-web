@@ -70,6 +70,7 @@ const featuredMix = siteData.mixes[0];
     ? 'Preview local sin backend — en producción envía vía Resend a booking@hotape.com.'
     : 'Local preview without serverless backend — in production sends via Resend to booking@hotape.com.',
   defaultMixTitle: featuredMix.title,
+  defaultMixEmbed: featuredMix.embedUrl,
 }}>
   window.__HOTAPE_I18N__ = {
     motionLabel,
@@ -81,6 +82,7 @@ const featuredMix = siteData.mixes[0];
     formSent,
     formLocalFallback,
     defaultMixTitle,
+    defaultMixEmbed,
   };
 </script>
 
@@ -111,7 +113,7 @@ const featuredMix = siteData.mixes[0];
   const bookingForm = document.getElementById('booking-form') as HTMLFormElement | null;
   const bookingStatus = document.getElementById('booking-status');
 
-  // Persistent Mini-Player elements
+  // Persistent Mini-Player & SoundCloud Facade elements
   const miniPlayer = document.getElementById('mini-player');
   const miniToggleBtn = document.getElementById('mini-toggle-btn');
   const miniCloseBtn = document.getElementById('mini-close-btn');
@@ -119,15 +121,17 @@ const featuredMix = siteData.mixes[0];
   const miniTitle = document.getElementById('mini-title');
   const miniTime = document.getElementById('mini-time');
   const miniProgressBar = document.getElementById('mini-progress-bar');
+  const embedHost = document.getElementById('embed-facade-host');
 
   let shader: ReturnType<typeof mountTapeShader> | null = null;
-  let audioCtx: AudioContext | null = null;
-  let audioInterval: number | null = null;
-  let progressInterval: number | null = null;
+  let pulseInterval: number | null = null;
   let isPlaying = false;
   let activeTrackIndex = 0;
   let activeTrackTitle = i18n.defaultMixTitle;
-  let playedSeconds = 0;
+  let activeEmbedUrl = i18n.defaultMixEmbed;
+  let scWidget: any = null;
+  let scScriptPromise: Promise<void> | null = null;
+  let loadedEmbedUrl = '';
 
   if (stage) {
     const startShader = () => {
@@ -140,7 +144,7 @@ const featuredMix = siteData.mixes[0];
     }
   }
 
-  function triggerKick(bassLevel = 0.85) {
+  function triggerKick(bassLevel = 0.55) {
     if (isReducedMotion()) return;
     shader?.setAudioBass(bassLevel);
     if (heroTitle) {
@@ -153,58 +157,97 @@ const featuredMix = siteData.mixes[0];
     }
   }
 
-  async function startTestAudio() {
-    const AudioContextCtor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextCtor) return;
-    if (!audioCtx) audioCtx = new AudioContextCtor();
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
-    if (!isPlaying) return;
+  function startVisualPulse() {
+    if (pulseInterval !== null) return;
+    triggerKick(0.55);
+    pulseInterval = window.setInterval(() => {
+      if (isPlaying) triggerKick(0.55);
+    }, BEAT * 1000);
+  }
 
-    const playKick = () => {
-      if (!audioCtx || !isPlaying) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(160, now);
-      osc.frequency.exponentialRampToValueAtTime(52, now + 0.08);
-      gain.gain.setValueAtTime(0.65, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.24);
-      triggerKick(1.0);
-    };
-
-    playKick();
-    audioInterval = window.setInterval(playKick, BEAT * 1000);
-
-    if (progressInterval === null) {
-      progressInterval = window.setInterval(() => {
-        if (!isPlaying) return;
-        playedSeconds += 1;
-        if (miniTime) {
-          const m = String(Math.floor(playedSeconds / 60)).padStart(2, '0');
-          const s = String(playedSeconds % 60).padStart(2, '0');
-          miniTime.textContent = `${m}:${s}`;
-        }
-        if (miniProgressBar) {
-          const pct = Math.min(100, (playedSeconds / 90) * 100);
-          miniProgressBar.style.width = `${pct}%`;
-        }
-      }, 1000);
+  function stopVisualPulse() {
+    if (pulseInterval !== null) {
+      clearInterval(pulseInterval);
+      pulseInterval = null;
     }
   }
 
-  function stopTestAudio() {
-    if (audioInterval !== null) {
-      clearInterval(audioInterval);
-      audioInterval = null;
+  function formatMs(ms: number): string {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function loadSoundCloudApi(): Promise<void> {
+    if ((window as any).SC?.Widget) return Promise.resolve();
+    if (scScriptPromise) return scScriptPromise;
+    scScriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://w.soundcloud.com/player/api.js';
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('SoundCloud API failed'));
+      document.head.appendChild(script);
+    });
+    return scScriptPromise;
+  }
+
+  async function playSoundCloudEmbed(embedUrl: string) {
+    if (!embedHost) return;
+    try {
+      await loadSoundCloudApi();
+    } catch {
+      return;
     }
-    if (progressInterval !== null) {
-      clearInterval(progressInterval);
-      progressInterval = null;
+    const SC = (window as any).SC;
+    if (!SC?.Widget) return;
+
+    if (!scWidget) {
+      const iframe = document.createElement('iframe');
+      iframe.id = 'sc-widget-iframe';
+      iframe.allow = 'autoplay; encrypted-media';
+      iframe.src = embedUrl;
+      embedHost.innerHTML = '';
+      embedHost.appendChild(iframe);
+      loadedEmbedUrl = embedUrl;
+
+      scWidget = SC.Widget(iframe);
+      scWidget.bind(SC.Widget.Events.PLAY, () => {
+        isPlaying = true;
+        startVisualPulse();
+        updatePlayUI();
+      });
+      scWidget.bind(SC.Widget.Events.PAUSE, () => {
+        isPlaying = false;
+        stopVisualPulse();
+        updatePlayUI();
+      });
+      scWidget.bind(SC.Widget.Events.FINISH, () => {
+        isPlaying = false;
+        stopVisualPulse();
+        updatePlayUI();
+      });
+      scWidget.bind(SC.Widget.Events.PLAY_PROGRESS, (ev: { currentPosition?: number; relativePosition?: number }) => {
+        if (miniTime && typeof ev.currentPosition === 'number') {
+          miniTime.textContent = formatMs(ev.currentPosition);
+        }
+        if (miniProgressBar && typeof ev.relativePosition === 'number') {
+          miniProgressBar.style.width = `${Math.min(100, Math.max(0, ev.relativePosition * 100))}%`;
+        }
+      });
+    } else if (loadedEmbedUrl !== embedUrl) {
+      loadedEmbedUrl = embedUrl;
+      scWidget.load(embedUrl, {
+        auto_play: true,
+        hide_related: true,
+        show_comments: false,
+        show_user: false,
+        show_reposts: false,
+        show_teaser: false,
+      });
+    } else {
+      scWidget.play();
     }
   }
 
@@ -233,37 +276,49 @@ const featuredMix = siteData.mixes[0];
     }
   }
 
-  function togglePlay(trackIdx = 0, title?: string) {
+  function togglePlay(trackIdx = 0, title?: string, embedUrl?: string) {
     const switchingTrack = isPlaying && trackIdx !== activeTrackIndex;
     activeTrackIndex = trackIdx;
     if (title) activeTrackTitle = title;
+    if (embedUrl) activeEmbedUrl = embedUrl;
 
     if (switchingTrack) {
-      playedSeconds = 0;
+      if (miniTime) miniTime.textContent = '00:00';
       if (miniProgressBar) miniProgressBar.style.width = '0%';
       updatePlayUI();
+      void playSoundCloudEmbed(activeEmbedUrl);
       return;
     }
 
     isPlaying = !isPlaying;
     updatePlayUI();
-    if (isPlaying) void startTestAudio();
-    else stopTestAudio();
+    if (isPlaying) {
+      startVisualPulse();
+      void playSoundCloudEmbed(activeEmbedUrl);
+    } else {
+      stopVisualPulse();
+      scWidget?.pause?.();
+    }
   }
 
-  playBtn?.addEventListener('click', () => togglePlay(0, i18n.defaultMixTitle));
-  mobilePlayBtn?.addEventListener('click', () => togglePlay(activeTrackIndex, activeTrackTitle));
-  miniToggleBtn?.addEventListener('click', () => togglePlay(activeTrackIndex, activeTrackTitle));
+  playBtn?.addEventListener('click', () => togglePlay(0, i18n.defaultMixTitle, i18n.defaultMixEmbed));
+  mobilePlayBtn?.addEventListener('click', () => togglePlay(activeTrackIndex, activeTrackTitle, activeEmbedUrl));
+  miniToggleBtn?.addEventListener('click', () => togglePlay(activeTrackIndex, activeTrackTitle, activeEmbedUrl));
   miniCloseBtn?.addEventListener('click', () => {
     isPlaying = false;
-    stopTestAudio();
+    stopVisualPulse();
+    scWidget?.pause?.();
     updatePlayUI();
     if (miniPlayer) miniPlayer.hidden = true;
   });
 
   trackPlayBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
-      togglePlay(idx, btn.dataset.mixTitle || i18n.defaultMixTitle);
+      togglePlay(
+        idx,
+        btn.dataset.mixTitle || i18n.defaultMixTitle,
+        btn.dataset.mixEmbed || i18n.defaultMixEmbed,
+      );
     });
   });
 

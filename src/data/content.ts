@@ -27,6 +27,7 @@ export interface MixItem {
   duration: string;
   platform: 'SoundCloud' | 'Mixcloud';
   url: string;
+  embedUrl: string;
   waveformSeed: number;
 }
 
@@ -82,29 +83,35 @@ export const siteData = {
   mixes: [
     {
       number: '01',
-      title: 'TAPE 014 — RAW PRESSURE',
-      context: { en: 'Podcast · 132 BPM', es: 'Podcast · 132 BPM' },
-      duration: '62:14',
+      title: 'PODCAST333 · 03.07.2025',
+      context: { en: 'Podcast · 03.07.2025', es: 'Podcast · 03.07.2025' },
+      duration: 'SET 01',
       platform: 'SoundCloud',
-      url: 'https://soundcloud.com',
+      url: 'https://soundcloud.com/hotape_music/01-rec-2025-07-03',
+      embedUrl:
+        'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2124239595&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false',
       waveformSeed: 14,
     },
     {
       number: '02',
-      title: 'BARCELONA CLOSING SET (04:00–06:00)',
-      context: { en: 'Club recording · Live tape', es: 'Grabación en club · Directo' },
-      duration: '118:40',
+      title: 'LIVE AT COS57 · 09.05.2025',
+      context: { en: 'Club recording · COS57', es: 'Grabación en club · COS57' },
+      duration: 'SET 02',
       platform: 'SoundCloud',
-      url: 'https://soundcloud.com',
+      url: 'https://soundcloud.com/hotape_music/hot-tape-9-5-25-mp3',
+      embedUrl:
+        'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2094931311&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false',
       waveformSeed: 29,
     },
     {
       number: '03',
-      title: 'STUDIO SESSION — ANALOGUE DUBS',
-      context: { en: 'Studio mix · 3 decks + tape delay', es: 'Mix de estudio · 3 platos + tape delay' },
-      duration: '54:08',
-      platform: 'Mixcloud',
-      url: 'https://mixcloud.com',
+      title: 'HOTAPE B2B DORA JEEN — XTRA RADI X GALÁCTICA',
+      context: { en: 'Radio / B2B · 19.07', es: 'Radio / B2B · 19.07' },
+      duration: 'SET 03',
+      platform: 'SoundCloud',
+      url: 'https://soundcloud.com/dblokk-music/hotape-b2b-dora-jeen-xtra-radi',
+      embedUrl:
+        'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2378406446&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false',
       waveformSeed: 47,
     },
   ] satisfies MixItem[],
@@ -337,7 +344,7 @@ export const siteData = {
   ] satisfies PressKitFile[],
   socials: [
     { name: 'Instagram', url: 'https://instagram.com' },
-    { name: 'SoundCloud', url: 'https://soundcloud.com' },
+    { name: 'SoundCloud', url: 'https://soundcloud.com/hotape_music' },
     { name: 'Resident Advisor', url: 'https://ra.co' },
     { name: 'Bandcamp', url: 'https://bandcamp.com' },
     { name: 'Spotify', url: 'https://open.spotify.com' },
