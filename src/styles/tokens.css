@@ -176,6 +176,34 @@ html[data-reduced-motion='true'] {
   scroll-behavior: auto;
 }
 
+/* Red left-to-right wipe button utility */
+.btn-wipe {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.btn-wipe::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t16) cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: -1;
+}
+
+.btn-wipe:hover::before,
+.btn-wipe:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.btn-wipe:hover,
+.btn-wipe:focus-visible {
+  color: var(--c-bg);
+}
+
 html[data-reduced-motion='true'] *,
 html[data-reduced-motion='true'] *::before,
 html[data-reduced-motion='true'] *::after {

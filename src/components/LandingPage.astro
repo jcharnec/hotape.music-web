@@ -26,6 +26,17 @@ const featuredMix = siteData.mixes[0];
 ---
 
 <BaseLayout lang={locale}>
+  <!-- Session-once non-blocking 132 BPM Tape Preloader -->
+  <div id="tape-preloader" class="tape-preloader" aria-hidden="true">
+    <span class="t-mono pre-label">TAPE TRANSPORT · 132 BPM</span>
+    <span id="pre-clock" class="t-mono-strong pre-clock">00:00:00</span>
+  </div>
+
+  <!-- Custom Cursor (pointer: fine only) -->
+  <div id="custom-cursor" class="custom-cursor" hidden aria-hidden="true">
+    <span id="custom-cursor-label" class="t-mono"></span>
+  </div>
+
   <Header locale={locale} />
 
   <main id="main-content">
@@ -88,6 +99,7 @@ const featuredMix = siteData.mixes[0];
 
 <script>
   import { mountTapeShader } from '../lib/tape-shader';
+  import { initMotionSystem } from '../lib/animations';
   import { isReducedMotion } from '../lib/tempo';
 
   const i18n = (window as Window & { __HOTAPE_I18N__?: Record<string, string> }).__HOTAPE_I18N__ ?? {
@@ -123,6 +135,7 @@ const featuredMix = siteData.mixes[0];
   const embedHost = document.getElementById('embed-facade-host');
 
   let shader: ReturnType<typeof mountTapeShader> | null = null;
+  const motion = initMotionSystem();
   let isPlaying = false;
   let activeTrackIndex = 0;
   let activeTrackTitle = i18n.defaultMixTitle;
@@ -345,6 +358,7 @@ const featuredMix = siteData.mixes[0];
     document.documentElement.dataset.reducedMotion = String(nextReduced);
     syncMotionButton();
     shader?.syncReducedMotion();
+    motion.sync();
   });
   syncMotionButton();
 
@@ -384,3 +398,70 @@ const featuredMix = siteData.mixes[0];
     }
   });
 </script>
+
+<style>
+  .tape-preloader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    z-index: 90;
+    background: var(--c-bg);
+    border-bottom: 1px solid var(--c-accent);
+    padding: 0 var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .pre-label {
+    color: var(--c-text-2);
+  }
+
+  .pre-clock {
+    color: var(--c-accent);
+  }
+
+  .custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--c-accent);
+    pointer-events: none;
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      width var(--t16) ease-out,
+      height var(--t16) ease-out,
+      margin var(--t16) ease-out,
+      background var(--t16) ease-out,
+      opacity var(--t16) ease-out;
+  }
+
+  .custom-cursor.is-ring {
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    background: rgba(10, 10, 10, 0.72);
+    border: 1px solid var(--c-accent);
+    color: var(--c-text);
+  }
+
+  .custom-cursor.is-hidden {
+    opacity: 0;
+  }
+
+  @media (pointer: coarse) {
+    .custom-cursor {
+      display: none !important;
+    }
+  }
+</style>
