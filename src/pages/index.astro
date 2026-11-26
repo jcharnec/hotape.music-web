@@ -152,14 +152,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     });
   });
 
-  // Trigger kick compression on hero title (wdth 62 -> 58) & shader bass
+  // Trigger kick compression on hero title (wdth 68 -> 62 + subtle scaleX) & shader bass
   function triggerKick(bassLevel = 0.85) {
     if (isReducedMotion()) return;
     shader?.setAudioBass(bassLevel);
     if (heroTitle) {
-      heroTitle.style.setProperty('--hero-wdth', '58');
+      heroTitle.style.setProperty('--hero-wdth', '62');
+      heroTitle.classList.add('is-kick');
       window.setTimeout(() => {
-        heroTitle.style.setProperty('--hero-wdth', '62');
+        heroTitle.style.setProperty('--hero-wdth', '68');
+        heroTitle.classList.remove('is-kick');
       }, 114); // 1/16 note at 132 BPM
     }
   }
@@ -457,6 +459,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .hero-meta-row {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: var(--s-1);
@@ -503,10 +507,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .hero-title {
+    --hero-wdth: 68;
     margin: 0;
     color: var(--c-text);
     width: 100%;
-    transition: font-variation-settings var(--t16) cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    transform-origin: left bottom;
+    transition:
+      font-variation-settings var(--t16) cubic-bezier(0.16, 1, 0.3, 1),
+      transform var(--t16) cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-title.is-kick {
+    transform: scaleX(0.965);
   }
 
   /* Fase 1 Notes Strip */
