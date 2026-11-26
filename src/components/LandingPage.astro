@@ -28,7 +28,7 @@ const featuredMix = siteData.mixes[0];
 <BaseLayout lang={locale}>
   <!-- Session-once non-blocking 132 BPM Tape Preloader -->
   <div id="tape-preloader" class="tape-preloader" aria-hidden="true">
-    <span class="t-mono pre-label">TAPE TRANSPORT · 132 BPM</span>
+    <span class="t-mono pre-label">TAPE TRANSPORT · 138 BPM</span>
     <span id="pre-clock" class="t-mono-strong pre-clock">00:00:00</span>
   </div>
 
@@ -232,6 +232,7 @@ const featuredMix = siteData.mixes[0];
   }
 
   function updatePlayUI() {
+    document.body.classList.toggle('is-playing', isPlaying);
     if (playBtn) {
       playBtn.setAttribute('aria-pressed', String(isPlaying));
       playBtn.classList.toggle('is-playing', isPlaying);

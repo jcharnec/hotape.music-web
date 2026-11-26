@@ -34,12 +34,12 @@
   --cols: 4;
   --section-gap: var(--s-16);
 
-  /* Tempo (132 BPM) */
-  --bpm: 132;
-  --beat: 0.4545s;
-  --t8: 0.227s;
-  --t16: 0.114s;
-  --bar: 1.818s;
+  /* Tempo (138 BPM) */
+  --bpm: 138;
+  --beat: 0.4348s;
+  --t8: 0.2174s;
+  --t16: 0.1087s;
+  --bar: 1.7391s;
 }
 
 @media (min-width: 768px) {

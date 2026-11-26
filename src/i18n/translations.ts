@@ -106,7 +106,7 @@ export const translations = {
       motionOn: 'ON',
       motionOff: 'OFF',
       legal: 'Legal notice',
-      credits: 'Barcelona — 132 BPM Tape System',
+      credits: 'Barcelona — 138 BPM Tape System',
     },
     mobileBar: {
       play: '▶ PLAY',
@@ -219,7 +219,7 @@ export const translations = {
       motionOn: 'ON',
       motionOff: 'OFF',
       legal: 'Aviso legal',
-      credits: 'Barcelona — Sistema de cinta 132 BPM',
+      credits: 'Barcelona — Sistema de cinta 138 BPM',
     },
     mobileBar: {
       play: '▶ PLAY',

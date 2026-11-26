@@ -17,16 +17,121 @@ const t = getTranslations(locale);
     <div class="hero-static-grain" aria-hidden="true"></div>
   </div>
 
+  <!-- Spinning Open-Reel Magnetic Tape Visual ("La cinta no para") -->
+  <div class="tape-machine" aria-hidden="true">
+    <svg viewBox="0 0 1200 620" class="tape-svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="reel-metal" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#222222" />
+          <stop offset="55%" stop-color="#141414" />
+          <stop offset="88%" stop-color="#2B2B2B" />
+          <stop offset="100%" stop-color="#0D0D0D" />
+        </radialGradient>
+        <radialGradient id="tape-pack" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#090909" />
+          <stop offset="70%" stop-color="#121212" />
+          <stop offset="100%" stop-color="#070707" />
+        </radialGradient>
+        <linearGradient id="head-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(255,59,47,0)" />
+          <stop offset="50%" stop-color="rgba(255,59,47,0.65)" />
+          <stop offset="100%" stop-color="rgba(255,59,47,0)" />
+        </linearGradient>
+      </defs>
+
+      <!-- Subtle architectural deck plate lines -->
+      <line x1="80" y1="240" x2="1120" y2="240" stroke="#1F1F1F" stroke-width="1" />
+      <line x1="600" y1="40" x2="600" y2="560" stroke="#181818" stroke-width="1" stroke-dasharray="4 6" />
+
+      <!-- Magnetic tape ribbon path across rollers & head -->
+      <path
+        d="M 190 250 L 290 420 L 470 455 L 600 445 L 730 455 L 910 420 L 1010 250"
+        fill="none"
+        stroke="#8C8C88"
+        stroke-width="2"
+        opacity="0.7"
+      />
+      <path
+        d="M 470 455 L 600 445 L 730 455"
+        fill="none"
+        stroke="url(#head-glow)"
+        stroke-width="3"
+        class="tape-head-beam"
+      />
+
+      <!-- Left Reel (Supply) -->
+      <g transform="translate(340, 240)">
+        <!-- Tape pack wound on reel -->
+        <circle r="196" fill="url(#tape-pack)" stroke="#2E2E2E" stroke-width="1.5" />
+        <circle r="168" fill="none" stroke="#1F1F1F" stroke-width="1" />
+        <circle r="142" fill="none" stroke="#1B1B1B" stroke-width="1" />
+
+        <!-- Rotating Metallic Flange + 3-Spoke NAB Cutouts -->
+        <g class="reel-spin reel-left">
+          <circle r="212" fill="none" stroke="#3A3A3A" stroke-width="2" />
+          <circle r="208" fill="url(#reel-metal)" fill-opacity="0.82" stroke="#2E2E2E" stroke-width="1" />
+          <!-- 3 Cutout windows -->
+          <path d="M -26,-56 A 62,62 0 0,1 26,-56 L 62,-176 A 186,186 0 0,0 -62,-176 Z" fill="#0A0A0A" stroke="#2E2E2E" stroke-width="1.2" />
+          <path d="M -26,-56 A 62,62 0 0,1 26,-56 L 62,-176 A 186,186 0 0,0 -62,-176 Z" fill="#0A0A0A" stroke="#2E2E2E" stroke-width="1.2" transform="rotate(120)" />
+          <path d="M -26,-56 A 62,62 0 0,1 26,-56 L 62,-176 A 186,186 0 0,0 -62,-176 Z" fill="#0A0A0A" stroke="#2E2E2E" stroke-width="1.2" transform="rotate(240)" />
+          <!-- Precision rim ticks -->
+          <circle r="196" fill="none" stroke="#E8E6E1" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="2 14" />
+          <!-- NAB Hub -->
+          <circle r="46" fill="#181818" stroke="#4A4A4A" stroke-width="1.5" />
+          <circle r="14" fill="#0A0A0A" stroke="#8C8C88" stroke-width="1.5" />
+          <circle cx="0" cy="-28" r="3" fill="#8C8C88" />
+          <circle cx="24" cy="14" r="3" fill="#8C8C88" />
+          <circle cx="-24" cy="14" r="3" fill="#8C8C88" />
+        </g>
+      </g>
+
+      <!-- Right Reel (Take-up) -->
+      <g transform="translate(860, 240)">
+        <circle r="172" fill="url(#tape-pack)" stroke="#2E2E2E" stroke-width="1.5" />
+        <circle r="144" fill="none" stroke="#1F1F1F" stroke-width="1" />
+        <circle r="118" fill="none" stroke="#1B1B1B" stroke-width="1" />
+
+        <g class="reel-spin reel-right">
+          <circle r="212" fill="none" stroke="#3A3A3A" stroke-width="2" />
+          <circle r="208" fill="url(#reel-metal)" fill-opacity="0.82" stroke="#2E2E2E" stroke-width="1" />
+          <path d="M -26,-56 A 62,62 0 0,1 26,-56 L 62,-176 A 186,186 0 0,0 -62,-176 Z" fill="#0A0A0A" stroke="#2E2E2E" stroke-width="1.2" />
+          <path d="M -26,-56 A 62,62 0 0,1 26,-56 L 62,-176 A 186,186 0 0,0 -62,-176 Z" fill="#0A0A0A" stroke="#2E2E2E" stroke-width="1.2" transform="rotate(120)" />
+          <path d="M -26,-56 A 62,62 0 0,1 26,-56 L 62,-176 A 186,186 0 0,0 -62,-176 Z" fill="#0A0A0A" stroke="#2E2E2E" stroke-width="1.2" transform="rotate(240)" />
+          <circle r="196" fill="none" stroke="#E8E6E1" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="2 14" />
+          <circle r="46" fill="#181818" stroke="#4A4A4A" stroke-width="1.5" />
+          <circle r="14" fill="#0A0A0A" stroke="#8C8C88" stroke-width="1.5" />
+          <circle cx="0" cy="-28" r="3" fill="#8C8C88" />
+          <circle cx="24" cy="14" r="3" fill="#8C8C88" />
+          <circle cx="-24" cy="14" r="3" fill="#8C8C88" />
+        </g>
+      </g>
+
+      <!-- Guide Rollers & Central Magnetic Head Block -->
+      <circle cx="290" cy="420" r="14" fill="#141414" stroke="#4A4A4A" stroke-width="1.5" />
+      <circle cx="290" cy="420" r="4" fill="#8C8C88" />
+      <circle cx="470" cy="455" r="11" fill="#141414" stroke="#4A4A4A" stroke-width="1.5" />
+      <circle cx="730" cy="455" r="11" fill="#141414" stroke="#4A4A4A" stroke-width="1.5" />
+      <circle cx="910" cy="420" r="14" fill="#141414" stroke="#4A4A4A" stroke-width="1.5" />
+      <circle cx="910" cy="420" r="4" fill="#8C8C88" />
+
+      <!-- Magnetic Head Housing -->
+      <rect x="556" y="422" width="88" height="44" fill="#141414" stroke="#3A3A3A" stroke-width="1.5" />
+      <line x1="600" y1="422" x2="600" y2="466" stroke="#FF3B2F" stroke-width="1.5" opacity="0.8" />
+      <circle cx="600" cy="444" r="3.5" fill="#FF3B2F" class="rec-led" />
+    </svg>
+  </div>
+
   <div class="hero-overlay">
     <div class="hero-top">
       <p class="hero-descriptor t-mono">{t.hero.descriptor}</p>
+      <p class="hero-telemetry t-mono">138 BPM · 15 IPS · TAPE TRANSPORT</p>
     </div>
 
     <div class="hero-bottom">
       <div class="hero-meta-row">
         <button type="button" class="hero-play t-mono" id="hero-play-btn" aria-pressed="false">
           <span class="play-icon" aria-hidden="true">▶</span>
-          <span>{t.hero.lastMix} — {featuredMix.title} — {featuredMix.duration}</span>
+          <span>{t.hero.lastMix} — {featuredMix.title}</span>
         </button>
 
         {nextDate ? (
@@ -60,6 +165,7 @@ const t = getTranslations(locale);
     position: absolute;
     inset: 0;
     z-index: 0;
+    opacity: 0.45;
   }
 
   :global(.hero-gl-canvas),
@@ -80,19 +186,96 @@ const t = getTranslations(locale);
     mix-blend-mode: overlay;
   }
 
+  /* Spinning Tape Deck Layer */
+  .tape-machine {
+    position: absolute;
+    inset: 56px 0 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0.92;
+  }
+
+  .tape-svg {
+    width: 100%;
+    height: 100%;
+    max-height: 82vh;
+  }
+
+  .reel-spin {
+    transform-origin: 0 0;
+    animation: tape-spin calc(var(--bar) * 4) linear infinite;
+  }
+
+  .reel-right {
+    animation-duration: calc(var(--bar) * 3.4);
+  }
+
+  /* Faster transport when playing a mix */
+  :global(body.is-playing) .reel-left {
+    animation-duration: calc(var(--bar) * 2);
+  }
+
+  :global(body.is-playing) .reel-right {
+    animation-duration: calc(var(--bar) * 1.7);
+  }
+
+  .rec-led {
+    animation: rec-pulse var(--beat) ease-in-out infinite;
+  }
+
+  @keyframes tape-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes rec-pulse {
+    0%, 100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
   .hero-overlay {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     height: 100%;
     padding: calc(56px + var(--s-3)) var(--gutter) var(--s-3);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    background: linear-gradient(
+      180deg,
+      rgba(10, 10, 10, 0.35) 0%,
+      rgba(10, 10, 10, 0.08) 45%,
+      rgba(10, 10, 10, 0.85) 88%,
+      #0a0a0a 100%
+    );
+  }
+
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-1);
   }
 
   .hero-descriptor {
     margin: 0;
     color: var(--c-text);
+  }
+
+  .hero-telemetry {
+    margin: 0;
+    color: var(--c-text-2);
   }
 
   .hero-bottom {
@@ -126,7 +309,7 @@ const t = getTranslations(locale);
 
   .hero-play {
     appearance: none;
-    background: rgba(20, 20, 20, 0.78);
+    background: rgba(20, 20, 20, 0.86);
     border: 1px solid var(--c-line);
     color: var(--c-text);
     padding: 8px 12px;
