@@ -1,6 +1,8 @@
 ---
+import { Image } from 'astro:assets';
 import { getTranslations, type Locale } from '../i18n/translations';
 import type { ClubItem } from '../data/content';
+import portraitImg from '../assets/portrait.jpg';
 
 interface Props {
   locale: Locale;
@@ -21,8 +23,15 @@ const t = getTranslations(locale);
 
   <div class="grid-12 profile-top">
     <div class="profile-portrait">
-      <div class="portrait-frame" role="img" aria-label="Hotape monochrome press portrait placeholder">
-        <span class="t-mono portrait-tag">PRESS PORTRAIT · MONO</span>
+      <div class="portrait-frame">
+        <Image
+          src={portraitImg}
+          alt="Hotape — Techno DJ & Producer"
+          widths={[480, 768, 1024]}
+          sizes="(min-width: 768px) 40vw, 100vw"
+          class="portrait-img"
+          loading="lazy"
+        />
       </div>
     </div>
 
@@ -78,18 +87,17 @@ const t = getTranslations(locale);
 
   .portrait-frame {
     aspect-ratio: 4 / 5;
-    background:
-      radial-gradient(circle at 55% 32%, rgba(232, 230, 225, 0.28), transparent 55%),
-      linear-gradient(160deg, #1a1a1a 0%, #050505 70%);
+    background: var(--c-bg);
     border: 1px solid var(--c-border);
-    display: flex;
-    align-items: flex-end;
-    padding: var(--s-2);
-    filter: contrast(1.2);
+    overflow: hidden;
   }
 
-  .portrait-tag {
-    color: var(--c-text-2);
+  .portrait-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.06);
   }
 
   .profile-bio-stack {
