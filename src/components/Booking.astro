@@ -1,0 +1,286 @@
+---
+import { getTranslations, type Locale } from '../i18n/translations';
+import type { PressKitFile } from '../data/content';
+
+interface Props {
+  locale: Locale;
+  bookingEmail: string;
+  pressKitFiles: PressKitFile[];
+}
+
+const { locale, bookingEmail, pressKitFiles } = Astro.props;
+const t = getTranslations(locale);
+---
+
+<section id="booking" class="page-section" data-track="C1" aria-labelledby="heading-booking">
+  <div class="section-rule">
+    <span class="section-track t-mono">{t.booking.track} — {t.nav.booking}</span>
+    <h2 id="heading-booking" class="t-h2">{t.booking.title}</h2>
+  </div>
+
+  <div class="grid-12 booking-layout">
+    <div class="booking-info">
+      <p class="booking-sub">{t.booking.subtitle}</p>
+
+      <div class="booking-detail">
+        <span class="t-mono detail-label">{t.booking.directEmail}</span>
+        <a href={`mailto:${bookingEmail}`} class="booking-email t-h3">{bookingEmail}</a>
+      </div>
+
+      <div class="booking-detail">
+        <span class="t-mono detail-label">{t.booking.agencyLabel}</span>
+        <p class="detail-value t-mono">{t.booking.directManagement}</p>
+      </div>
+    </div>
+
+    <form class="booking-form" id="booking-form" method="post" action="#booking">
+      <!-- Honeypot -->
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp-field" aria-hidden="true" />
+
+      <div class="form-grid">
+        <label class="form-field">
+          <span class="t-mono">{t.booking.form.name} *</span>
+          <input type="text" name="name" required />
+        </label>
+
+        <label class="form-field">
+          <span class="t-mono">{t.booking.form.promoter} *</span>
+          <input type="text" name="promoter" required />
+        </label>
+
+        <label class="form-field">
+          <span class="t-mono">{t.booking.form.cityCountry} *</span>
+          <input type="text" name="location" required />
+        </label>
+
+        <label class="form-field">
+          <span class="t-mono">{t.booking.form.dates} *</span>
+          <input type="text" name="dates" required />
+        </label>
+
+        <label class="form-field">
+          <span class="t-mono">{t.booking.form.capacity}</span>
+          <input type="text" name="capacity" />
+        </label>
+
+        <label class="form-field">
+          <span class="t-mono">{t.booking.form.eventType}</span>
+          <select name="eventType">
+            <option value="club">{t.booking.form.eventTypes.club}</option>
+            <option value="festival">{t.booking.form.eventTypes.festival}</option>
+            <option value="other">{t.booking.form.eventTypes.other}</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span class="t-mono">{t.booking.form.setLength}</span>
+          <input type="text" name="setLength" placeholder="e.g. 2h / 3h" />
+        </label>
+
+        <label class="form-field">
+          <span class="t-mono">{t.booking.form.budget}</span>
+          <select name="budget">
+            <option value="">—</option>
+            {t.booking.form.budgetOptions.map((opt) => (
+              <option value={opt}>{opt}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <label class="form-field">
+        <span class="t-mono">{t.booking.form.message} *</span>
+        <textarea name="message" rows="4" required></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit t-mono-strong">
+          [ {t.booking.form.submit} ]
+        </button>
+        <p class="form-note t-mono" id="booking-status">{t.booking.form.note}</p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Press Kit Direct Downloads (No email gate) -->
+  <div id="press-kit" class="press-kit-block">
+    <p class="t-mono detail-label">{t.booking.downloadsTitle}</p>
+    <div class="press-kit-grid">
+      {pressKitFiles.map((file) => (
+        <a href={file.href} class="epk-btn" download>
+          <span class="t-mono-strong">{file.label[locale]}</span>
+          <span class="t-mono epk-meta">{file.format} · {file.size} ↓</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .booking-info {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .booking-form {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  @media (min-width: 900px) {
+    .booking-info {
+      grid-column: 1 / span 5;
+    }
+
+    .booking-form {
+      grid-column: 6 / span 7;
+    }
+  }
+
+  .booking-sub {
+    margin: 0;
+    max-width: 42ch;
+    font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+  }
+
+  .booking-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .detail-label {
+    color: var(--c-text-2);
+  }
+
+  .booking-email {
+    color: var(--c-text);
+    text-decoration: underline;
+    text-decoration-color: var(--c-line);
+    text-underline-offset: 6px;
+  }
+
+  .booking-email:hover {
+    color: var(--c-accent);
+  }
+
+  .detail-value {
+    margin: 0;
+    color: var(--c-text);
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-2);
+  }
+
+  @media (min-width: 640px) {
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-field span {
+    color: var(--c-text-2);
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    padding: 10px 12px;
+    color: var(--c-text);
+    border-radius: 0;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    border-color: var(--c-text);
+    outline: none;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    align-items: flex-start;
+  }
+
+  .btn-submit {
+    appearance: none;
+    background: var(--c-accent);
+    color: var(--c-bg);
+    border: 0;
+    padding: 14px 24px;
+    cursor: pointer;
+    transition: opacity var(--t16) ease-out;
+  }
+
+  .btn-submit:hover {
+    opacity: 0.9;
+  }
+
+  .form-note {
+    margin: 0;
+    color: var(--c-text-2);
+  }
+
+  .press-kit-block {
+    margin-top: var(--s-10);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--c-line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  .press-kit-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-2);
+  }
+
+  @media (min-width: 768px) {
+    .press-kit-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .epk-btn {
+    border: 1px solid var(--c-border);
+    background: var(--c-surface);
+    padding: var(--s-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-2);
+    transition: border-color var(--t16) ease-out;
+  }
+
+  .epk-btn:hover {
+    border-color: var(--c-accent);
+  }
+
+  .epk-meta {
+    color: var(--c-text-2);
+  }
+</style>

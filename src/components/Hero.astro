@@ -1,0 +1,179 @@
+---
+import { getTranslations, type Locale } from '../i18n/translations';
+import { formatShortDate, type EventItem, type MixItem } from '../data/content';
+
+interface Props {
+  locale: Locale;
+  featuredMix: MixItem;
+  nextDate: EventItem | null;
+}
+
+const { locale, featuredMix, nextDate } = Astro.props;
+const t = getTranslations(locale);
+---
+
+<section id="hero" class="hero" data-track="A1" aria-label="Hotape Hero">
+  <div id="hero-shader-stage" class="hero-stage">
+    <div class="hero-static-grain" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero-overlay">
+    <div class="hero-top">
+      <p class="hero-descriptor t-mono">{t.hero.descriptor}</p>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="hero-meta-row">
+        <button type="button" class="hero-play t-mono" id="hero-play-btn" aria-pressed="false">
+          <span class="play-icon" aria-hidden="true">▶</span>
+          <span>{t.hero.lastMix} — {featuredMix.title} — {featuredMix.duration}</span>
+        </button>
+
+        {nextDate ? (
+          <a href="#dates" class="hero-next-date t-mono">
+            {t.hero.nextDate}{' '}
+            <span class="text-primary">{formatShortDate(nextDate.date)}</span> —{' '}
+            {nextDate.city.toUpperCase()} — {nextDate.club.toUpperCase()}
+          </a>
+        ) : (
+          <a href="#booking" class="hero-next-date t-mono">{t.hero.tba}</a>
+        )}
+      </div>
+
+      <h1 class="hero-title t-hero" id="hero-title">HOTAPE</h1>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 580px;
+    width: 100%;
+    overflow: hidden;
+    background: var(--c-bg);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .hero-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  :global(.hero-gl-canvas),
+  :global(.hero-fallback-canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-static-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: radial-gradient(rgba(232, 230, 225, 0.9) 0.5px, transparent 0.5px);
+    background-size: 3px 3px;
+    mix-blend-mode: overlay;
+  }
+
+  .hero-overlay {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    padding: calc(56px + var(--s-3)) var(--gutter) var(--s-3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-descriptor {
+    margin: 0;
+    color: var(--c-text);
+  }
+
+  .hero-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding-bottom: 56px;
+  }
+
+  @media (min-width: 768px) {
+    .hero-bottom {
+      padding-bottom: 0;
+    }
+  }
+
+  .hero-meta-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+
+  @media (min-width: 768px) {
+    .hero-meta-row {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .hero-play {
+    appearance: none;
+    background: rgba(20, 20, 20, 0.78);
+    border: 1px solid var(--c-line);
+    color: var(--c-text);
+    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    align-self: flex-start;
+    transition: border-color var(--t16) ease-out;
+  }
+
+  .hero-play:hover,
+  .hero-play.is-playing {
+    border-color: var(--c-accent);
+  }
+
+  .hero-play.is-playing .play-icon {
+    color: var(--c-accent);
+  }
+
+  .hero-next-date {
+    margin: 0;
+    color: var(--c-text-2);
+    transition: color var(--t16) ease-out;
+  }
+
+  .hero-next-date:hover {
+    color: var(--c-text);
+  }
+
+  .text-primary {
+    color: var(--c-text);
+  }
+
+  .hero-title {
+    --hero-wdth: 64;
+    margin: 0;
+    color: var(--c-text);
+    width: 100%;
+    pointer-events: none;
+    transform-origin: left bottom;
+    transition:
+      font-variation-settings var(--t16) cubic-bezier(0.16, 1, 0.3, 1),
+      transform var(--t16) cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-title.is-kick {
+    transform: scaleX(0.992);
+  }
+</style>

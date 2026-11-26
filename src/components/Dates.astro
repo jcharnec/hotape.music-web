@@ -1,0 +1,320 @@
+---
+import { getTranslations, type Locale } from '../i18n/translations';
+import { formatShortDate, type EventItem } from '../data/content';
+
+interface Props {
+  locale: Locale;
+  upcoming: EventItem[];
+  archiveByYear: Map<string, EventItem[]>;
+  archiveBaseCount: number;
+}
+
+const { locale, upcoming, archiveByYear, archiveBaseCount } = Astro.props;
+const t = getTranslations(locale);
+const years = Array.from(archiveByYear.keys()).sort((a, b) => b.localeCompare(a));
+---
+
+<section id="dates" class="page-section" data-track="A3" aria-labelledby="heading-dates">
+  <div class="section-rule">
+    <span class="section-track t-mono">{t.dates.track} — {t.dates.title}</span>
+    <h2 id="heading-dates" class="t-h2">{t.dates.title}</h2>
+  </div>
+
+  {upcoming.length === 0 ? (
+    <p class="dates-empty">{t.dates.empty}</p>
+  ) : (
+    <>
+      <!-- Desktop Table -->
+      <div class="dates-table-wrap">
+        <table class="dates-table">
+          <thead>
+            <tr class="t-mono">
+              <th scope="col">{t.dates.colDate}</th>
+              <th scope="col">{t.dates.colCity}</th>
+              <th scope="col">{t.dates.colClub}</th>
+              <th scope="col">{t.dates.colEvent}</th>
+              <th scope="col" class="col-status">{t.dates.colStatus}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {upcoming.map((ev) => (
+              <tr class="date-row">
+                <td class="t-mono-strong">{formatShortDate(ev.date)}</td>
+                <td>{ev.city}, {ev.country}</td>
+                <td>
+                  {ev.clubUrl ? (
+                    <a href={ev.clubUrl} target="_blank" rel="noopener noreferrer">{ev.club}</a>
+                  ) : (
+                    ev.club
+                  )}
+                </td>
+                <td class="event-cell">
+                  <span>{ev.eventName}</span>
+                  {ev.lineup.length > 0 && (
+                    <span class="lineup-inline t-mono">
+                      {' · '}
+                      {ev.lineup.join(' / ')}
+                    </span>
+                  )}
+                </td>
+                <td class="col-status t-mono">
+                  {ev.status === 'on_sale' && ev.ticketsUrl ? (
+                    <a href={ev.ticketsUrl} target="_blank" rel="noopener noreferrer" class="status-on-sale">
+                      <span class="status-dot" aria-hidden="true"></span>
+                      {t.dates.status.on_sale}
+                    </a>
+                  ) : (
+                    <span class:list={['status-muted', `is-${ev.status}`]}>
+                      {t.dates.status[ev.status]}
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile 2-line Cards -->
+      <ul class="dates-cards">
+        {upcoming.map((ev) => (
+          <li class="date-card">
+            <div class="card-line1">
+              <span class="card-date t-h3">{formatShortDate(ev.date)}</span>
+              <span class="card-city">{ev.city}, {ev.country}</span>
+            </div>
+            <div class="card-line2">
+              <span class="card-club t-mono">{ev.club}</span>
+              <span class="t-mono">
+                {ev.status === 'on_sale' && ev.ticketsUrl ? (
+                  <a href={ev.ticketsUrl} target="_blank" rel="noopener noreferrer" class="status-on-sale">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    {t.dates.status.on_sale}
+                  </a>
+                ) : (
+                  <span class="status-muted">{t.dates.status[ev.status]}</span>
+                )}
+              </span>
+            </div>
+            {ev.lineup.length > 0 && (
+              <details class="card-lineup">
+                <summary class="t-mono">{t.dates.lineupToggle}: {ev.eventName}</summary>
+                <p class="t-mono card-lineup-list">{ev.lineup.join(' / ')}</p>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  <!-- Collapsible Archive by Year -->
+  <div class="archive-block">
+    <p class="archive-header t-mono">
+      {t.dates.archiveLabel} — +{archiveBaseCount} {t.dates.archiveCountSuffix}
+    </p>
+    <div class="archive-years">
+      {years.map((year) => {
+        const list = archiveByYear.get(year) ?? [];
+        return (
+          <details class="archive-year">
+            <summary class="archive-summary t-mono">
+              <span>{year}</span>
+              <span class="archive-count">{list.length}</span>
+            </summary>
+            <ul class="archive-list">
+              {list.map((ev) => (
+                <li class="archive-item t-mono">
+                  <span>{formatShortDate(ev.date)}</span>
+                  <span>{ev.city}</span>
+                  <span>{ev.club}</span>
+                  <span class="archive-ev">{ev.eventName}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .dates-empty {
+    color: var(--c-text-2);
+    max-width: 62ch;
+  }
+
+  .dates-table-wrap {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .dates-table-wrap {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+
+  .dates-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .dates-table th {
+    padding: 0 0 var(--s-2);
+    color: var(--c-text-2);
+    border-bottom: 1px solid var(--c-line);
+    font-weight: 400;
+  }
+
+  .dates-table td {
+    padding: var(--s-2) var(--s-2) var(--s-2) 0;
+    border-bottom: 1px solid var(--c-line);
+    vertical-align: middle;
+  }
+
+  .date-row {
+    transition: background-color var(--t16) steps(2), color var(--t16) steps(2);
+  }
+
+  .date-row:hover {
+    background-color: var(--c-text);
+    color: var(--c-bg);
+  }
+
+  .date-row:hover .lineup-inline,
+  .date-row:hover .status-muted {
+    color: var(--c-surface);
+  }
+
+  .lineup-inline {
+    color: var(--c-text-2);
+  }
+
+  .col-status {
+    text-align: right;
+    padding-right: 0 !important;
+  }
+
+  .status-on-sale {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c-accent);
+  }
+
+  .status-muted {
+    color: var(--c-text-2);
+  }
+
+  /* Mobile Cards */
+  .dates-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  @media (min-width: 768px) {
+    .dates-cards {
+      display: none;
+    }
+  }
+
+  .date-card {
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--c-line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .card-line1,
+  .card-line2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+
+  .card-club {
+    color: var(--c-text-2);
+  }
+
+  .card-lineup {
+    margin-top: 4px;
+    color: var(--c-text-2);
+  }
+
+  .card-lineup summary {
+    cursor: pointer;
+  }
+
+  .card-lineup-list {
+    margin: 6px 0 0;
+    color: var(--c-text);
+  }
+
+  /* Archive */
+  .archive-block {
+    margin-top: var(--s-6);
+  }
+
+  .archive-header {
+    margin: 0 0 var(--s-2);
+    color: var(--c-text-2);
+  }
+
+  .archive-years {
+    border-top: 1px solid var(--c-line);
+  }
+
+  .archive-year {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .archive-summary {
+    padding: var(--s-2) 0;
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .archive-count {
+    color: var(--c-text-2);
+  }
+
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--s-2);
+  }
+
+  .archive-item {
+    display: grid;
+    grid-template-columns: 64px 1fr 1fr 1.2fr;
+    gap: var(--s-2);
+    padding: 6px 0;
+    color: var(--c-text-2);
+  }
+
+  .archive-ev {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .archive-ev {
+      display: inline;
+    }
+  }
+</style>

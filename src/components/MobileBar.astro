@@ -1,0 +1,60 @@
+---
+import { getTranslations, type Locale } from '../i18n/translations';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+---
+
+<div class="mobile-bar" role="region" aria-label="Quick actions">
+  <button type="button" class="mobile-bar-play t-mono-strong" id="mobile-play-btn">
+    {t.mobileBar.play}
+  </button>
+  <a href="#booking" class="mobile-bar-booking t-mono-strong">
+    {t.mobileBar.booking}
+  </a>
+</div>
+
+<style>
+  .mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 56px;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--c-line);
+    background: var(--c-bg);
+  }
+
+  .mobile-bar-play,
+  .mobile-bar-booking {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .mobile-bar-play {
+    background: var(--c-surface);
+    color: var(--c-text);
+    border-right: 1px solid var(--c-line);
+  }
+
+  .mobile-bar-booking {
+    background: var(--c-accent);
+    color: var(--c-bg);
+  }
+
+  @media (min-width: 768px) {
+    .mobile-bar {
+      display: none;
+    }
+  }
+</style>

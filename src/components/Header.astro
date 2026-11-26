@@ -1,0 +1,143 @@
+---
+import { getTranslations, type Locale } from '../i18n/translations';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslations(locale);
+const homeHref = locale === 'en' ? '/' : '/es/';
+---
+
+<header class="site-header" role="banner">
+  <div class="header-inner">
+    <a href={`${homeHref}#hero`} class="brand t-mono-strong">HOTAPE</a>
+
+    <div class="timecode t-mono" aria-live="off">
+      <span class="rec-dot" aria-hidden="true"></span>
+      <span id="tc-track">A1</span>
+      <span aria-hidden="true">·</span>
+      <span id="tc-clock">00:00:00</span>
+    </div>
+
+    <nav class="header-nav" aria-label="Primary">
+      <a href="#listen" class="nav-link t-mono">{t.nav.listen}</a>
+      <a href="#dates" class="nav-link t-mono">{t.nav.dates}</a>
+      <a href="#profile" class="nav-link t-mono">{t.nav.profile}</a>
+      <a href="#press-kit" class="nav-link t-mono">{t.nav.pressKit}</a>
+      <a href="#booking" class="btn-booking t-mono-strong">{t.nav.booking}</a>
+      <div class="lang-switch t-mono" aria-label="Language">
+        <a href="/" class:list={['lang-link', { 'is-active': locale === 'en' }]}>EN</a>
+        <span aria-hidden="true">/</span>
+        <a href="/es/" class:list={['lang-link', { 'is-active': locale === 'es' }]}>ES</a>
+      </div>
+    </nav>
+
+    <div class="mobile-lang t-mono">
+      <a href="/" class:list={['lang-link', { 'is-active': locale === 'en' }]}>EN</a>
+      <span aria-hidden="true">/</span>
+      <a href="/es/" class:list={['lang-link', { 'is-active': locale === 'es' }]}>ES</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    z-index: 50;
+    background: rgba(10, 10, 10, 0.86);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .header-inner {
+    height: 100%;
+    padding: 0 var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+
+  .brand {
+    color: var(--c-text);
+  }
+
+  .timecode {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--c-text-2);
+  }
+
+  .rec-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c-accent);
+  }
+
+  .header-nav {
+    display: none;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .nav-link {
+    color: var(--c-text-2);
+    transition: color var(--t16) ease-out;
+  }
+
+  .nav-link:hover {
+    color: var(--c-text);
+  }
+
+  .btn-booking {
+    background: var(--c-accent);
+    color: var(--c-bg);
+    padding: 8px 14px;
+    transition: opacity var(--t16) ease-out;
+  }
+
+  .btn-booking:hover {
+    opacity: 0.9;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-text-2);
+  }
+
+  .mobile-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--c-text-2);
+  }
+
+  .lang-link {
+    color: var(--c-text-2);
+  }
+
+  .lang-link.is-active,
+  .lang-link:hover {
+    color: var(--c-text);
+  }
+
+  @media (min-width: 900px) {
+    .header-nav {
+      display: flex;
+    }
+
+    .mobile-lang {
+      display: none;
+    }
+  }
+</style>

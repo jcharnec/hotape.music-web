@@ -1,0 +1,176 @@
+---
+import { getTranslations, type Locale } from '../i18n/translations';
+import type { VideoItem } from '../data/content';
+
+interface Props {
+  locale: Locale;
+  videos: VideoItem[];
+}
+
+const { locale, videos } = Astro.props;
+const t = getTranslations(locale);
+const featured = videos.find((v) => v.featured) ?? videos[0];
+const secondary = videos.filter((v) => v.id !== featured?.id);
+---
+
+<section id="video" class="page-section" data-track="B3" aria-labelledby="heading-video">
+  <div class="section-rule">
+    <span class="section-track t-mono">{t.video.track} — {t.video.title}</span>
+    <h2 id="heading-video" class="t-h2">{t.video.title}</h2>
+  </div>
+
+  {featured && (
+    <div class="video-featured">
+      <div class="video-frame">
+        <div class="video-poster" aria-hidden="true"></div>
+        <div class="video-overlay">
+          <span class="t-mono video-badge">{t.video.featuredLabel}</span>
+          <div class="video-bottom">
+            <div>
+              <h3 class="t-h3">{featured.title}</h3>
+              <p class="t-mono video-sub">{featured.venue} · {featured.year} · {featured.duration}</p>
+            </div>
+            <a
+              href={`https://www.youtube.com/watch?v=${featured.youtubeId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="video-cta t-mono-strong"
+            >
+              ▶ {t.video.watchFull}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {secondary.length > 0 && (
+    <div class="video-secondary">
+      {secondary.map((vid) => (
+        <a
+          href={`https://www.youtube.com/watch?v=${vid.youtubeId}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="video-thumb"
+        >
+          <div class="thumb-box" aria-hidden="true">
+            <span class="t-mono">▶ {vid.duration}</span>
+          </div>
+          <p class="thumb-title t-mono-strong">{vid.title}</p>
+          <p class="thumb-meta t-mono">{vid.venue} · {vid.year}</p>
+        </a>
+      ))}
+    </div>
+  )}
+</section>
+
+<style>
+  .video-featured {
+    margin-bottom: var(--s-4);
+  }
+
+  .video-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--c-border);
+    background: var(--c-surface);
+    overflow: hidden;
+  }
+
+  .video-poster {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 38% 45%, rgba(232, 230, 225, 0.16), transparent 52%),
+      linear-gradient(180deg, rgba(10, 10, 10, 0.25) 0%, #0a0a0a 92%);
+  }
+
+  .video-overlay {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    padding: var(--s-3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .video-badge {
+    color: var(--c-text-2);
+  }
+
+  .video-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  @media (min-width: 768px) {
+    .video-bottom {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+  }
+
+  .video-sub {
+    margin: 6px 0 0;
+    color: var(--c-text-2);
+  }
+
+  .video-cta {
+    align-self: flex-start;
+    background: var(--c-bg);
+    border: 1px solid var(--c-line);
+    padding: 10px 16px;
+    transition: border-color var(--t16) ease-out, color var(--t16) ease-out;
+  }
+
+  .video-cta:hover {
+    border-color: var(--c-accent);
+    color: var(--c-accent);
+  }
+
+  .video-secondary {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-3);
+  }
+
+  @media (min-width: 768px) {
+    .video-secondary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .video-thumb {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .thumb-box {
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--c-border);
+    background: linear-gradient(145deg, #161616 0%, #090909 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: var(--s-2);
+    color: var(--c-text-2);
+    transition: border-color var(--t16) ease-out;
+  }
+
+  .video-thumb:hover .thumb-box {
+    border-color: var(--c-accent);
+    color: var(--c-text);
+  }
+
+  .thumb-title,
+  .thumb-meta {
+    margin: 0;
+  }
+
+  .thumb-meta {
+    color: var(--c-text-2);
+  }
+</style>

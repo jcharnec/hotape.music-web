@@ -1,0 +1,189 @@
+---
+import { getTranslations, type Locale } from '../i18n/translations';
+import type { MixItem } from '../data/content';
+
+interface Props {
+  locale: Locale;
+  mixes: MixItem[];
+}
+
+const { locale, mixes } = Astro.props;
+const t = getTranslations(locale);
+
+function buildWaveformBars(seed: number, count = 48): number[] {
+  const bars: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const v = Math.abs(Math.sin((i + 1) * seed * 0.37) * Math.cos((i + 3) * 0.21));
+    bars.push(Math.max(14, Math.round(v * 95)));
+  }
+  return bars;
+}
+---
+
+<section id="listen" class="page-section" data-track="A2" aria-labelledby="heading-listen">
+  <div class="section-rule">
+    <span class="section-track t-mono">{t.listen.track} — {t.listen.title}</span>
+    <h2 id="heading-listen" class="t-h2">{t.listen.title}</h2>
+  </div>
+
+  <p class="listen-sub t-mono">{t.listen.subtitle}</p>
+
+  <ol class="tracklist">
+    {mixes.map((mix) => {
+      const bars = buildWaveformBars(mix.waveformSeed);
+      return (
+        <li class="track-row">
+          <button
+            type="button"
+            class="track-play t-mono"
+            data-mix-title={mix.title}
+            data-mix-duration={mix.duration}
+            aria-label={`${t.listen.play} ${mix.title}`}
+          >
+            <span class="track-play-glyph" aria-hidden="true">▶</span>
+          </button>
+
+          <span class="track-num t-mono">{mix.number}</span>
+
+          <div class="track-main">
+            <span class="track-title t-h3">{mix.title}</span>
+            <span class="track-context t-mono">{mix.context[locale]}</span>
+          </div>
+
+          <div class="track-wave" aria-hidden="true">
+            <svg viewBox="0 0 240 32" preserveAspectRatio="none" class="wave-svg">
+              {bars.map((h, idx) => (
+                <rect
+                  x={idx * 5}
+                  y={Math.round((32 - h * 0.28) / 2)}
+                  width="2"
+                  height={Math.max(4, Math.round(h * 0.28))}
+                  fill="currentColor"
+                />
+              ))}
+            </svg>
+          </div>
+
+          <span class="track-duration t-mono">{mix.duration}</span>
+
+          <a
+            href={mix.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="track-ext t-mono"
+          >
+            {mix.platform} ↗
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+</section>
+
+<style>
+  .listen-sub {
+    margin: 0 0 var(--s-4);
+    color: var(--c-text-2);
+  }
+
+  .tracklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .track-row {
+    display: grid;
+    grid-template-columns: 40px 32px 1fr auto;
+    grid-template-areas:
+      'play num main dur'
+      'wave wave wave ext';
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  @media (min-width: 900px) {
+    .track-row {
+      grid-template-columns: 48px 40px minmax(220px, 1.3fr) 1fr 72px 120px;
+      grid-template-areas: 'play num main wave dur ext';
+      gap: var(--s-3);
+    }
+  }
+
+  .track-play {
+    grid-area: play;
+    appearance: none;
+    width: 40px;
+    height: 40px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    color: var(--c-text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: border-color var(--t16) ease-out, color var(--t16) ease-out;
+  }
+
+  .track-play:hover,
+  .track-play.is-active {
+    border-color: var(--c-accent);
+    color: var(--c-accent);
+  }
+
+  .track-num {
+    grid-area: num;
+    color: var(--c-text-2);
+  }
+
+  .track-main {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .track-title {
+    color: var(--c-text);
+  }
+
+  .track-context {
+    color: var(--c-text-2);
+  }
+
+  .track-wave {
+    grid-area: wave;
+    color: var(--c-line);
+    height: 32px;
+    display: flex;
+    align-items: center;
+  }
+
+  .track-row:hover .track-wave {
+    color: var(--c-text-2);
+  }
+
+  .wave-svg {
+    width: 100%;
+    height: 32px;
+  }
+
+  .track-duration {
+    grid-area: dur;
+    color: var(--c-text);
+    text-align: right;
+  }
+
+  .track-ext {
+    grid-area: ext;
+    color: var(--c-text-2);
+    text-align: right;
+    transition: color var(--t16) ease-out;
+  }
+
+  .track-ext:hover {
+    color: var(--c-accent);
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+import { getTranslations, type Locale } from '../i18n/translations';
+import type { ReleaseItem } from '../data/content';
+
+interface Props {
+  locale: Locale;
+  releases: ReleaseItem[];
+}
+
+const { locale, releases } = Astro.props;
+const t = getTranslations(locale);
+---
+
+<section id="releases" class="page-section" data-track="B2" aria-labelledby="heading-releases">
+  <div class="section-rule">
+    <span class="section-track t-mono">{t.releases.track} — {t.releases.title}</span>
+    <h2 id="heading-releases" class="t-h2">{t.releases.title}</h2>
+  </div>
+
+  <div class="releases-grid">
+    {releases.map((rel) => (
+      <article class="release-card">
+        <div
+          class="release-cover"
+          style={`--cover-accent: ${rel.accentTone};`}
+          role="img"
+          aria-label={`${rel.title} — ${rel.label}`}
+        >
+          <span class="cover-cat t-mono">{rel.catalogNumber}</span>
+          <span class="cover-year t-mono">{rel.year}</span>
+        </div>
+
+        <div class="release-meta">
+          <h3 class="release-title t-h3">{rel.title}</h3>
+          <p class="release-label t-mono">{rel.label} · {t.releases.cat} {rel.catalogNumber} · {rel.year}</p>
+          <div class="release-links t-mono">
+            {rel.bandcampUrl && (
+              <a href={rel.bandcampUrl} target="_blank" rel="noopener noreferrer">Bandcamp ↗</a>
+            )}
+            {rel.beatportUrl && (
+              <a href={rel.beatportUrl} target="_blank" rel="noopener noreferrer">Beatport ↗</a>
+            )}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .releases-grid {
+    display: flex;
+    gap: var(--s-2);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--s-2);
+  }
+
+  @media (min-width: 768px) {
+    .releases-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+      overflow: visible;
+      padding-bottom: 0;
+    }
+  }
+
+  .release-card {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  @media (min-width: 768px) {
+    .release-card {
+      flex: initial;
+    }
+  }
+
+  .release-cover {
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--c-border);
+    padding: var(--s-2);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 65% 35%, var(--cover-accent), #0d0d0d 72%);
+    filter: grayscale(1) contrast(1.15);
+    transition: filter var(--t8) cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .release-card:hover .release-cover,
+  .release-card:focus-within .release-cover {
+    filter: grayscale(0) contrast(1.05);
+  }
+
+  .cover-cat,
+  .cover-year {
+    color: var(--c-text);
+  }
+
+  .release-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .release-title {
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  }
+
+  .release-label {
+    margin: 0;
+    color: var(--c-text-2);
+  }
+
+  .release-links {
+    display: flex;
+    gap: var(--s-2);
+    color: var(--c-text-2);
+  }
+
+  .release-links a:hover {
+    color: var(--c-accent);
+  }
+</style>

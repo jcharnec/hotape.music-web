@@ -1,17 +1,20 @@
 ---
 import '../styles/tokens.css';
+import { getTranslations, type Locale } from '../i18n/translations';
 
 interface Props {
   title?: string;
   description?: string;
-  lang?: 'en' | 'es';
+  lang?: Locale;
 }
 
 const {
-  title = 'Hotape — Techno DJ & Producer, Barcelona | Booking',
-  description = 'Hotape, Raw / Hypnotic Techno DJ and Producer based in Barcelona.',
   lang = 'en',
+  title = getTranslations(lang).meta.title,
+  description = getTranslations(lang).meta.description,
 } = Astro.props;
+
+const t = getTranslations(lang);
 ---
 
 <!doctype html>
@@ -22,6 +25,9 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0A0A0A" />
+    <link rel="alternate" hreflang="en" href="/" />
+    <link rel="alternate" hreflang="es" href="/es/" />
+    <link rel="alternate" hreflang="x-default" href="/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -35,7 +41,7 @@ const {
     />
   </head>
   <body>
-    <a class="skip-link t-mono" href="#main-content">Skip to content</a>
+    <a class="skip-link t-mono" href="#main-content">{t.nav.skip}</a>
     <slot />
   </body>
 </html>
