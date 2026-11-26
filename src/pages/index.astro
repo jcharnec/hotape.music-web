@@ -233,15 +233,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   playBtn?.addEventListener('click', togglePlay);
   mobilePlayBtn?.addEventListener('click', togglePlay);
 
-  // Ambient 132 BPM timecode & subtle clock kick when not playing audio
+  // Ambient 132 BPM timecode (title kick compression only triggers while audio is playing)
   function startClock() {
     if (clockInterval !== null) clearInterval(clockInterval);
     clockInterval = window.setInterval(() => {
       if (isReducedMotion()) return;
       elapsedBeats += 1;
-      if (!isPlaying) {
-        triggerKick(0.35);
-      }
       if (tcClock) {
         const totalSec = Math.floor(elapsedBeats * BEAT);
         const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
