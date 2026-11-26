@@ -268,11 +268,11 @@ export const siteData = {
   videos: [
     {
       id: 'vid-01',
-      title: 'HOTAPE — BOILER / WAREHOUSE SESSION BCN',
+      title: 'HOTAPE — LIVE TECHNO SET',
       venue: 'Barcelona',
       year: 2026,
-      duration: '58:12',
-      youtubeId: 'dQw4w9WgXcQ',
+      duration: 'SET',
+      youtubeId: 'Uj49y-GB1hU',
       featured: true,
     },
     {
