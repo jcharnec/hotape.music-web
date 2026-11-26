@@ -99,9 +99,7 @@ function isLowEndDevice(): boolean {
 
 export function mountTapeShader(options: TapeShaderOptions): TapeShaderController {
   const { container, onModeChange } = options;
-  const imageSrc = options.imageSrc ?? '/images/hero-booth.jpg';
   let currentPreset: PhotoPreset = options.preset ?? 'mixer';
-  let loadedImg: HTMLImageElement | null = null;
   let audioBass = 0;
   let rafId: number | null = null;
   let isVisible = true;
@@ -126,31 +124,12 @@ export function mountTapeShader(options: TapeShaderOptions): TapeShaderControlle
     const ctx = fallbackCanvas.getContext('2d');
     if (!ctx) return;
 
-    if (loadedImg && loadedImg.complete && loadedImg.naturalWidth > 0) {
-      const scale = Math.max(w / loadedImg.naturalWidth, h / loadedImg.naturalHeight);
-      const dw = loadedImg.naturalWidth * scale;
-      const dh = loadedImg.naturalHeight * scale;
-      ctx.drawImage(loadedImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
-    } else {
-      const source = createMonochromePlaceholder(w, h, currentPreset);
-      ctx.drawImage(source, 0, 0, w, h);
-    }
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.05, w * 0.5, h * 0.5, w * 0.65);
+    grad.addColorStop(0, '#161616');
+    grad.addColorStop(1, '#080808');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
   };
-
-  // Load real hero photo asynchronously
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    loadedImg = img;
-    if (texture && renderer) {
-      texture.image = img;
-      texture.needsUpdate = true;
-    }
-    if (fallbackCanvas.parentElement === container) {
-      drawFallback();
-    }
-  };
-  img.src = imageSrc;
 
   const stopLoop = () => {
     if (rafId !== null) {
@@ -172,9 +151,17 @@ export function mountTapeShader(options: TapeShaderOptions): TapeShaderControlle
       glCanvas.className = 'hero-gl-canvas';
       glCanvas.setAttribute('aria-hidden', 'true');
 
-      const source = loadedImg && loadedImg.complete && loadedImg.naturalWidth > 0
-        ? loadedImg
-        : createMonochromePlaceholder(1280, 800, currentPreset);
+      const source = document.createElement('canvas');
+      source.width = 512;
+      source.height = 512;
+      const sctx = source.getContext('2d');
+      if (sctx) {
+        const g = sctx.createRadialGradient(256, 220, 24, 256, 256, 320);
+        g.addColorStop(0, '#1B1B1B');
+        g.addColorStop(1, '#080808');
+        sctx.fillStyle = g;
+        sctx.fillRect(0, 0, 512, 512);
+      }
       texture = new Texture(gl, {
         image: source,
         generateMipmaps: false,
