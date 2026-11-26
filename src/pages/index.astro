@@ -152,7 +152,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     });
   });
 
-  // Trigger kick compression on hero title (wdth 68 -> 62 + subtle scaleX) & shader bass
+  // Trigger subtle kick compression on hero title (wdth 64 -> 62 + micro scaleX) & shader bass
   function triggerKick(bassLevel = 0.85) {
     if (isReducedMotion()) return;
     shader?.setAudioBass(bassLevel);
@@ -160,7 +160,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       heroTitle.style.setProperty('--hero-wdth', '62');
       heroTitle.classList.add('is-kick');
       window.setTimeout(() => {
-        heroTitle.style.setProperty('--hero-wdth', '68');
+        heroTitle.style.setProperty('--hero-wdth', '64');
         heroTitle.classList.remove('is-kick');
       }, 114); // 1/16 note at 132 BPM
     }
@@ -504,7 +504,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .hero-title {
-    --hero-wdth: 68;
+    --hero-wdth: 64;
     margin: 0;
     color: var(--c-text);
     width: 100%;
@@ -516,7 +516,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .hero-title.is-kick {
-    transform: scaleX(0.965);
+    transform: scaleX(0.992);
   }
 
   /* Fase 1 Notes Strip */
