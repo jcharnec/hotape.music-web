@@ -4,6 +4,7 @@ import { createMonochromePlaceholder, type PhotoPreset } from './placeholder-pho
 
 export interface TapeShaderOptions {
   container: HTMLElement;
+  imageSrc?: string;
   preset?: PhotoPreset;
   onModeChange?: (mode: 'webgl' | 'fallback') => void;
 }
@@ -98,7 +99,9 @@ function isLowEndDevice(): boolean {
 
 export function mountTapeShader(options: TapeShaderOptions): TapeShaderController {
   const { container, onModeChange } = options;
+  const imageSrc = options.imageSrc ?? '/images/hero-booth.jpg';
   let currentPreset: PhotoPreset = options.preset ?? 'mixer';
+  let loadedImg: HTMLImageElement | null = null;
   let audioBass = 0;
   let rafId: number | null = null;
   let isVisible = true;
@@ -118,14 +121,36 @@ export function mountTapeShader(options: TapeShaderOptions): TapeShaderControlle
   const drawFallback = () => {
     const w = Math.max(container.clientWidth || 1280, 640);
     const h = Math.max(container.clientHeight || 720, 480);
-    const source = createMonochromePlaceholder(w, h, currentPreset);
     fallbackCanvas.width = w;
     fallbackCanvas.height = h;
     const ctx = fallbackCanvas.getContext('2d');
-    if (ctx) {
+    if (!ctx) return;
+
+    if (loadedImg && loadedImg.complete && loadedImg.naturalWidth > 0) {
+      const scale = Math.max(w / loadedImg.naturalWidth, h / loadedImg.naturalHeight);
+      const dw = loadedImg.naturalWidth * scale;
+      const dh = loadedImg.naturalHeight * scale;
+      ctx.drawImage(loadedImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    } else {
+      const source = createMonochromePlaceholder(w, h, currentPreset);
       ctx.drawImage(source, 0, 0, w, h);
     }
   };
+
+  // Load real hero photo asynchronously
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    loadedImg = img;
+    if (texture && renderer) {
+      texture.image = img;
+      texture.needsUpdate = true;
+    }
+    if (fallbackCanvas.parentElement === container) {
+      drawFallback();
+    }
+  };
+  img.src = imageSrc;
 
   const stopLoop = () => {
     if (rafId !== null) {
@@ -147,7 +172,9 @@ export function mountTapeShader(options: TapeShaderOptions): TapeShaderControlle
       glCanvas.className = 'hero-gl-canvas';
       glCanvas.setAttribute('aria-hidden', 'true');
 
-      const source = createMonochromePlaceholder(1280, 800, currentPreset);
+      const source = loadedImg && loadedImg.complete && loadedImg.naturalWidth > 0
+        ? loadedImg
+        : createMonochromePlaceholder(1280, 800, currentPreset);
       texture = new Texture(gl, {
         image: source,
         generateMipmaps: false,
