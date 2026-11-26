@@ -331,22 +331,23 @@ const t = getTranslations(locale);
 
   .reel-spin {
     transform-origin: 0 0;
-    animation: tape-spin calc(var(--bar) * 3) linear infinite;
+    animation: tape-spin calc(var(--bar) * 1.4) linear infinite;
+    animation-play-state: paused;
   }
 
   .reel-right {
-    animation-duration: calc(var(--bar) * 2.5);
-  }
-
-  :global(body.is-playing) .reel-left {
-    animation-duration: calc(var(--bar) * 1.4);
-  }
-
-  :global(body.is-playing) .reel-right {
     animation-duration: calc(var(--bar) * 1.15);
   }
 
+  :global(body.is-playing) .reel-spin {
+    animation-play-state: running;
+  }
+
   .rec-led {
+    opacity: 0.25;
+  }
+
+  :global(body.is-playing) .rec-led {
     animation: rec-pulse var(--beat) ease-in-out infinite;
   }
 
