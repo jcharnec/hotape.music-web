@@ -12,6 +12,7 @@ export interface TapeShaderOptions {
 export interface TapeShaderController {
   setPreset: (preset: PhotoPreset) => void;
   setAudioBass: (bass: number) => void;
+  setPlaying: (playing: boolean) => void;
   syncReducedMotion: () => void;
   destroy: () => void;
 }
@@ -37,6 +38,7 @@ const FRAGMENT = /* glsl */ `
   uniform float uBass;
   uniform vec2 uResolution;
   uniform float uGrain;
+  uniform float uLightsMix;
 
   varying vec2 vUv;
 
@@ -79,7 +81,7 @@ const FRAGMENT = /* glsl */ `
     float dist = abs(vUv.x - sweepPos);
     float sweep = exp(-dist * dist * 14.0) * (0.04 + uBass * 0.06);
 
-    float combined = luma * 0.25 + columns + sweep;
+    float combined = luma * 0.25 + (columns + sweep) * uLightsMix;
 
     // Fine animated grain (6-8% opacity)
     float n = hash12(floor(vUv * uResolution) + fract(uTime * 24.0) * 100.0) - 0.5;
@@ -110,6 +112,8 @@ export function mountTapeShader(options: TapeShaderOptions): TapeShaderControlle
   const { container, onModeChange } = options;
   let currentPreset: PhotoPreset = options.preset ?? 'mixer';
   let audioBass = 0;
+  let targetLights = 0;
+  let currentLights = 0;
   let rafId: number | null = null;
   let isVisible = true;
   let destroyed = false;
@@ -189,6 +193,7 @@ export function mountTapeShader(options: TapeShaderOptions): TapeShaderControlle
           uBass: { value: 0 },
           uResolution: { value: [container.clientWidth || 1280, container.clientHeight || 720] },
           uGrain: { value: 0.075 },
+          uLightsMix: { value: 0 },
         },
       });
       mesh = new Mesh(gl, { geometry, program });
@@ -217,9 +222,11 @@ export function mountTapeShader(options: TapeShaderOptions): TapeShaderControlle
     if (renderer && mesh && program) {
       const tSec = nowMs * 0.001;
       const beatsPerSec = BPM / 60;
+      currentLights += (targetLights - currentLights) * 0.08;
       program.uniforms.uTime.value = tSec;
       program.uniforms.uBeatPhase.value = tSec * beatsPerSec;
       program.uniforms.uBass.value = audioBass;
+      program.uniforms.uLightsMix.value = currentLights;
       // Smooth decay for external bass/kick values
       audioBass *= 0.88;
       renderer.render({ scene: mesh });
@@ -298,6 +305,9 @@ export function mountTapeShader(options: TapeShaderOptions): TapeShaderControlle
     },
     setAudioBass(bass: number) {
       audioBass = Math.max(audioBass, Math.min(1, bass));
+    },
+    setPlaying(playing: boolean) {
+      targetLights = playing ? 1 : 0;
     },
     syncReducedMotion() {
       syncMode();

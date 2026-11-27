@@ -226,6 +226,7 @@ const featuredMix = siteData.mixes[0];
 
   function updatePlayUI() {
     document.body.classList.toggle('is-playing', isPlaying);
+    shader?.setPlaying(isPlaying);
     if (playBtn) {
       playBtn.setAttribute('aria-pressed', String(isPlaying));
       playBtn.classList.toggle('is-playing', isPlaying);
