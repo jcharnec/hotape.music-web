@@ -186,7 +186,7 @@ const featuredMix = siteData.mixes[0];
     const SC = (window as any).SC;
     if (!SC?.Widget) return;
 
-    if (!scWidget) {
+    if (!scWidget || loadedEmbedUrl !== embedUrl) {
       const iframe = document.createElement('iframe');
       iframe.id = 'sc-widget-iframe';
       iframe.allow = 'autoplay; encrypted-media';
@@ -196,6 +196,9 @@ const featuredMix = siteData.mixes[0];
       loadedEmbedUrl = embedUrl;
 
       scWidget = SC.Widget(iframe);
+      scWidget.bind(SC.Widget.Events.READY, () => {
+        if (isPlaying) scWidget.play();
+      });
       scWidget.bind(SC.Widget.Events.PLAY, () => {
         isPlaying = true;
         updatePlayUI();
@@ -215,16 +218,6 @@ const featuredMix = siteData.mixes[0];
         if (miniProgressBar && typeof ev.relativePosition === 'number') {
           miniProgressBar.style.width = `${Math.min(100, Math.max(0, ev.relativePosition * 100))}%`;
         }
-      });
-    } else if (loadedEmbedUrl !== embedUrl) {
-      loadedEmbedUrl = embedUrl;
-      scWidget.load(embedUrl, {
-        auto_play: true,
-        hide_related: true,
-        show_comments: false,
-        show_user: false,
-        show_reposts: false,
-        show_teaser: false,
       });
     } else {
       scWidget.play();
