@@ -71,8 +71,8 @@ const FRAGMENT = /* glsl */ `
     float colVert = pow(clamp(vUv.y, 0.0, 1.0), 1.4);
 
     float beat = uBeatPhase * 6.2831853;
-    float colPulse = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(beat * 0.5 + colIdx * 1.45), 2.0);
-    float columns = colEdge * colVert * colPulse * (0.28 + uBass * 0.16);
+    float colPulse = 0.20 + 0.80 * pow(0.5 + 0.5 * sin(beat * 0.5 + colIdx * 1.45), 2.0);
+    float columns = colEdge * colVert * colPulse * (0.13 + uBass * 0.08);
 
     // Subtle 138 BPM light bar sweep
     float sweepPos = fract(uBeatPhase);
