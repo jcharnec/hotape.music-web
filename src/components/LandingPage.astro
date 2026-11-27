@@ -131,6 +131,7 @@ const featuredMix = siteData.mixes[0];
   const miniGlyph = document.getElementById('mini-glyph');
   const miniTitle = document.getElementById('mini-title');
   const miniTime = document.getElementById('mini-time');
+  const miniProgressTrack = document.getElementById('mini-progress-track');
   const miniProgressBar = document.getElementById('mini-progress-bar');
   const embedHost = document.getElementById('embed-facade-host');
 
@@ -143,6 +144,8 @@ const featuredMix = siteData.mixes[0];
   let scWidget: any = null;
   let scScriptPromise: Promise<void> | null = null;
   let loadedEmbedUrl = '';
+  let trackDurationMs = 0;
+  let currentPositionMs = 0;
 
   if (stage) {
     const startShader = () => {
@@ -187,6 +190,8 @@ const featuredMix = siteData.mixes[0];
     if (!SC?.Widget) return;
 
     if (!scWidget || loadedEmbedUrl !== embedUrl) {
+      trackDurationMs = 0;
+      currentPositionMs = 0;
       const iframe = document.createElement('iframe');
       iframe.id = 'sc-widget-iframe';
       iframe.allow = 'autoplay; encrypted-media';
@@ -197,10 +202,18 @@ const featuredMix = siteData.mixes[0];
 
       scWidget = SC.Widget(iframe);
       scWidget.bind(SC.Widget.Events.READY, () => {
+        scWidget.getDuration((dur: number) => {
+          if (typeof dur === 'number' && dur > 0) trackDurationMs = dur;
+        });
         if (isPlaying) scWidget.play();
       });
       scWidget.bind(SC.Widget.Events.PLAY, () => {
         isPlaying = true;
+        if (!trackDurationMs) {
+          scWidget.getDuration((dur: number) => {
+            if (typeof dur === 'number' && dur > 0) trackDurationMs = dur;
+          });
+        }
         updatePlayUI();
       });
       scWidget.bind(SC.Widget.Events.PAUSE, () => {
@@ -212,11 +225,14 @@ const featuredMix = siteData.mixes[0];
         updatePlayUI();
       });
       scWidget.bind(SC.Widget.Events.PLAY_PROGRESS, (ev: { currentPosition?: number; relativePosition?: number }) => {
-        if (miniTime && typeof ev.currentPosition === 'number') {
-          miniTime.textContent = formatMs(ev.currentPosition);
+        if (typeof ev.currentPosition === 'number') {
+          currentPositionMs = ev.currentPosition;
+          if (miniTime) miniTime.textContent = formatMs(ev.currentPosition);
         }
-        if (miniProgressBar && typeof ev.relativePosition === 'number') {
-          miniProgressBar.style.width = `${Math.min(100, Math.max(0, ev.relativePosition * 100))}%`;
+        if (typeof ev.relativePosition === 'number') {
+          const pct = Math.min(100, Math.max(0, ev.relativePosition * 100));
+          if (miniProgressBar) miniProgressBar.style.width = `${pct}%`;
+          miniProgressTrack?.setAttribute('aria-valuenow', String(Math.round(pct)));
         }
       });
     } else {
@@ -292,6 +308,67 @@ const featuredMix = siteData.mixes[0];
         btn.dataset.mixEmbed || i18n.defaultMixEmbed,
       );
     });
+  });
+
+  // Seekable progress bar (click, drag, and keyboard arrows)
+  function seekToRatio(ratio: number) {
+    const clamped = Math.min(1, Math.max(0, ratio));
+    if (miniProgressBar) miniProgressBar.style.width = `${clamped * 100}%`;
+    miniProgressTrack?.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
+
+    const applySeek = (durMs: number) => {
+      if (!durMs || !scWidget) return;
+      const targetMs = Math.round(clamped * durMs);
+      currentPositionMs = targetMs;
+      if (miniTime) miniTime.textContent = formatMs(targetMs);
+      scWidget.seekTo(targetMs);
+    };
+
+    if (trackDurationMs > 0) {
+      applySeek(trackDurationMs);
+    } else if (scWidget) {
+      scWidget.getDuration((dur: number) => {
+        if (typeof dur === 'number' && dur > 0) {
+          trackDurationMs = dur;
+          applySeek(dur);
+        }
+      });
+    }
+  }
+
+  let isScrubbing = false;
+  const scrubAtPointer = (clientX: number) => {
+    if (!miniProgressTrack) return;
+    const rect = miniProgressTrack.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    seekToRatio((clientX - rect.left) / rect.width);
+  };
+
+  miniProgressTrack?.addEventListener('pointerdown', (e) => {
+    isScrubbing = true;
+    miniProgressTrack.setPointerCapture(e.pointerId);
+    scrubAtPointer(e.clientX);
+  });
+
+  miniProgressTrack?.addEventListener('pointermove', (e) => {
+    if (isScrubbing) scrubAtPointer(e.clientX);
+  });
+
+  miniProgressTrack?.addEventListener('pointerup', (e) => {
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    miniProgressTrack.releasePointerCapture(e.pointerId);
+  });
+
+  miniProgressTrack?.addEventListener('keydown', (e) => {
+    if (!trackDurationMs) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      seekToRatio((currentPositionMs + 15000) / trackDurationMs);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      seekToRatio((currentPositionMs - 15000) / trackDurationMs);
+    }
   });
 
   // YouTube Facade: mount iframe only on click
