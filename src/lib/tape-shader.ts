@@ -63,26 +63,23 @@ const FRAGMENT = /* glsl */ `
     float luma = dot(tex, vec3(0.299, 0.587, 0.114));
     luma = smoothstep(0.05, 0.92, luma);
 
-    // 3 warehouse / club spotlights pulsing gently on & off at 138 BPM
+    // 6 sharp architectural vertical light columns pulsing at 138 BPM
+    float colPos = uv.x * 6.0;
+    float colIdx = floor(colPos);
+    float colLocal = fract(colPos);
+    float colEdge = smoothstep(0.02, 0.06, colLocal) * (1.0 - smoothstep(0.68, 0.74, colLocal));
+    float colVert = pow(clamp(vUv.y, 0.0, 1.0), 1.4);
+
     float beat = uBeatPhase * 6.2831853;
-    float p1 = 0.5 + 0.5 * sin(beat * 0.5);
-    float p2 = 0.5 + 0.5 * sin(beat * 0.5 + 2.1);
-    float p3 = 0.5 + 0.5 * sin(beat * 0.25 + 4.2);
+    float colPulse = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(beat * 0.5 + colIdx * 1.45), 2.0);
+    float columns = colEdge * colVert * colPulse * (0.28 + uBass * 0.16);
 
-    vec2 d1 = (vUv - vec2(0.22, 0.82)) * vec2(1.0, 0.65);
-    vec2 d2 = (vUv - vec2(0.50, 0.88)) * vec2(0.9, 0.60);
-    vec2 d3 = (vUv - vec2(0.78, 0.80)) * vec2(1.0, 0.65);
-
-    float spot1 = exp(-dot(d1, d1) * 7.5) * (0.06 + 0.16 * pow(p1, 2.0));
-    float spot2 = exp(-dot(d2, d2) * 6.0) * (0.05 + 0.18 * pow(p2, 2.0));
-    float spot3 = exp(-dot(d3, d3) * 7.5) * (0.06 + 0.15 * pow(p3, 2.0));
-
-    // 138 BPM light bar sweep (soft darkroom/head sweep)
+    // Subtle 138 BPM light bar sweep
     float sweepPos = fract(uBeatPhase);
     float dist = abs(vUv.x - sweepPos);
-    float sweep = exp(-dist * dist * 22.0) * (0.07 + uBass * 0.12);
+    float sweep = exp(-dist * dist * 26.0) * (0.05 + uBass * 0.08);
 
-    float combined = luma + spot1 + spot2 + spot3 + sweep;
+    float combined = luma * 0.25 + columns + sweep;
 
     // Fine animated grain (6-8% opacity)
     float n = hash12(floor(vUv * uResolution) + fract(uTime * 24.0) * 100.0) - 0.5;
