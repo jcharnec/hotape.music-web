@@ -83,9 +83,20 @@ export const siteData = {
   mixes: [
     {
       number: '01',
+      title: 'HOTAPE B2B DORA JEEN — XTRA RADI X GALÁCTICA',
+      context: { en: 'Radio / B2B · 19.07', es: 'Radio / B2B · 19.07' },
+      duration: 'SET 01',
+      platform: 'SoundCloud',
+      url: 'https://soundcloud.com/dblokk-music/hotape-b2b-dora-jeen-xtra-radi',
+      embedUrl:
+        'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2378406446&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false',
+      waveformSeed: 47,
+    },
+    {
+      number: '02',
       title: 'PODCAST333 · 03.07.2025',
       context: { en: 'Podcast · 03.07.2025', es: 'Podcast · 03.07.2025' },
-      duration: 'SET 01',
+      duration: 'SET 02',
       platform: 'SoundCloud',
       url: 'https://soundcloud.com/hotape_music/01-rec-2025-07-03',
       embedUrl:
@@ -93,26 +104,15 @@ export const siteData = {
       waveformSeed: 14,
     },
     {
-      number: '02',
+      number: '03',
       title: 'LIVE AT COS57 · 09.05.2025',
       context: { en: 'Club recording · COS57', es: 'Grabación en club · COS57' },
-      duration: 'SET 02',
+      duration: 'SET 03',
       platform: 'SoundCloud',
       url: 'https://soundcloud.com/hotape_music/hot-tape-9-5-25-mp3',
       embedUrl:
         'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2094931311&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false',
       waveformSeed: 29,
-    },
-    {
-      number: '03',
-      title: 'HOTAPE B2B DORA JEEN — XTRA RADI X GALÁCTICA',
-      context: { en: 'Radio / B2B · 19.07', es: 'Radio / B2B · 19.07' },
-      duration: 'SET 03',
-      platform: 'SoundCloud',
-      url: 'https://soundcloud.com/dblokk-music/hotape-b2b-dora-jeen-xtra-radi',
-      embedUrl:
-        'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2378406446&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false',
-      waveformSeed: 47,
     },
   ] satisfies MixItem[],
   events: [
