@@ -55,7 +55,7 @@ export default async function handler(req: any, res: any) {
   }
 
   const resendKey = process.env.RESEND_API_KEY;
-  const toEmail = process.env.BOOKING_TO_EMAIL || 'booking@hotape.com';
+  const toEmail = process.env.BOOKING_TO_EMAIL || 'hotape.music@gmail.com';
   const fromEmail = process.env.BOOKING_FROM_EMAIL || 'website@hotape.com';
 
   if (!resendKey) {

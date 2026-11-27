@@ -74,7 +74,7 @@ export interface PressKitFile {
 
 export const siteData = {
   artistName: 'Hotape',
-  bookingEmail: 'booking@hotape.com',
+  bookingEmail: 'hotape.music@gmail.com',
   archiveBaseCount: 140,
   bio: {
     en: 'Hotape is a DJ based in Terrassa and active in Barcelona’s underground techno circuit since 2021. His connection to the booth dates back to 1998, forging his sonic identity across a golden decade (1998–2008) shaped by the rhythmic punch, technical precision and raw energy of analogue techno.\n\nHis sound is built on tension, dynamism and mental depth: a fluid fusion of hypnotic techno, raw textures and driving propulsion. Influenced by faster, percussive contemporary techno, his sets stand out for rolling basslines, relentless rhythmic layers and millimetric progression designed to lock in the mind and keep the floor in constant physical motion.\n\nExpect a sonic journey where relentless percussion pulls you into the dark of the room, moving between deep hypnosis and pure physical release.',
