@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getTranslations, type Locale } from '../i18n/translations';
 import type { ClubItem } from '../data/content';
 import portraitImg from '../assets/portrait.jpg';
+import portraitBoothImg from '../assets/portrait-booth.jpg';
 
 interface Props {
   locale: Locale;
@@ -29,7 +30,15 @@ const t = getTranslations(locale);
           alt="Hotape — Techno DJ & Producer"
           widths={[480, 768, 1024]}
           sizes="(min-width: 768px) 40vw, 100vw"
-          class="portrait-img"
+          class="portrait-img portrait-primary"
+          loading="lazy"
+        />
+        <Image
+          src={portraitBoothImg}
+          alt="Hotape — Live in the booth"
+          widths={[480, 768, 1024]}
+          sizes="(min-width: 768px) 40vw, 100vw"
+          class="portrait-img portrait-secondary"
           loading="lazy"
         />
       </div>
@@ -86,6 +95,7 @@ const t = getTranslations(locale);
   }
 
   .portrait-frame {
+    position: relative;
     aspect-ratio: 4 / 5;
     background: var(--c-bg);
     border: 1px solid var(--c-border);
@@ -98,6 +108,18 @@ const t = getTranslations(locale);
     height: 100%;
     object-fit: cover;
     filter: contrast(1.06);
+  }
+
+  .portrait-secondary {
+    position: absolute;
+    inset: 0;
+    transform: translateX(100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-secondary {
+      display: none;
+    }
   }
 
   .profile-bio-stack {

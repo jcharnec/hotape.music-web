@@ -208,24 +208,30 @@ export function initMotionSystem(): MotionController {
         });
       }
 
-      // B1 Perfil: portrait parallax (-8% Y)
-      const portrait = document.querySelector<HTMLElement>('.portrait-frame');
-      if (portrait) {
-        gsap.to(portrait, {
-          yPercent: -8,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#profile',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        });
-      }
-
-      // B3 Vídeo: pinned section on desktop (>= 768px)
+      // B1 Perfil & B3 Vídeo: pinned scroll transitions on desktop (>= 768px)
       const mm = gsap.matchMedia();
       mm.add('(min-width: 768px)', () => {
+        const profileTop = document.querySelector<HTMLElement>('.profile-top');
+        const primaryImg = document.querySelector<HTMLElement>('.portrait-primary');
+        const secondaryImg = document.querySelector<HTMLElement>('.portrait-secondary');
+        if (profileTop && primaryImg && secondaryImg) {
+          gsap.set(secondaryImg, { x: 0, xPercent: 100 });
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: profileTop,
+              start: 'top 14%',
+              end: '+=90%',
+              pin: true,
+              scrub: true,
+            },
+          });
+          tl.to(primaryImg, { xPercent: -100, ease: 'none' }, 0).to(
+            secondaryImg,
+            { xPercent: 0, ease: 'none' },
+            0,
+          );
+        }
+
         const videoFrame = document.querySelector<HTMLElement>('.video-frame');
         if (!videoFrame) return;
         gsap.fromTo(
