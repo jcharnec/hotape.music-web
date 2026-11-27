@@ -63,21 +63,21 @@ const FRAGMENT = /* glsl */ `
     float luma = dot(tex, vec3(0.299, 0.587, 0.114));
     luma = smoothstep(0.05, 0.92, luma);
 
-    // 6 sharp architectural vertical light columns pulsing at 138 BPM
+    // 6 soft, feathered vertical light columns breathing on the 138 BPM bar
     float colPos = uv.x * 6.0;
     float colIdx = floor(colPos);
     float colLocal = fract(colPos);
-    float colEdge = smoothstep(0.02, 0.06, colLocal) * (1.0 - smoothstep(0.68, 0.74, colLocal));
-    float colVert = pow(clamp(vUv.y, 0.0, 1.0), 1.4);
+    float colSoft = pow(sin(colLocal * 3.14159265), 2.2);
+    float colVert = pow(clamp(vUv.y, 0.0, 1.0), 1.8);
 
     float beat = uBeatPhase * 6.2831853;
-    float colPulse = 0.20 + 0.80 * pow(0.5 + 0.5 * sin(beat * 0.5 + colIdx * 1.45), 2.0);
-    float columns = colEdge * colVert * colPulse * (0.13 + uBass * 0.08);
+    float colPulse = 0.15 + 0.85 * pow(0.5 + 0.5 * sin(beat * 0.25 + colIdx * 1.1), 2.0);
+    float columns = colSoft * colVert * colPulse * (0.14 + uBass * 0.06);
 
-    // Subtle 138 BPM light bar sweep
-    float sweepPos = fract(uBeatPhase);
+    // Subtle 138 BPM bar light sweep
+    float sweepPos = fract(uBeatPhase * 0.25);
     float dist = abs(vUv.x - sweepPos);
-    float sweep = exp(-dist * dist * 26.0) * (0.05 + uBass * 0.08);
+    float sweep = exp(-dist * dist * 14.0) * (0.04 + uBass * 0.06);
 
     float combined = luma * 0.25 + columns + sweep;
 
